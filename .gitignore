@@ -30,3 +30,11 @@ apps/android/local.properties
 
 # AKOS review reports — may quote secrets found during a review
 .akos/reviews/
+
+# Material del reel (veu, música, vídeos, projectes EffectCraft)
+docs/marketing/vo/
+docs/marketing/referencia/
+docs/marketing/kit/*.ecproj
+docs/marketing/kit/*.mp4
+docs/marketing/kit/*.png
+docs/marketing/kit/EffectCraft Auto-Save/
