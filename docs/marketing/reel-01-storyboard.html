@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuinApp · Reel 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens de apps/web/styles.css: el reel vive dins el mateix món neobrutalista que la web. */
+:root{
+  --bg:#faf9f6;--panel:#fff;--ink:#0d0d0d;--muted:#6b6b6b;--brand:#ff4b4b;--accent:#ffe234;--live:#00c896;
+  --border:3px solid var(--ink);--shadow:5px 5px 0 var(--ink);--shadow-sm:3px 3px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Space Grotesk",Arial,sans-serif;padding:0 16px 80px}
+header.top{background:var(--accent);border-bottom:var(--border);margin:0 -16px 32px;padding:14px 16px;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+header.top svg{width:30px;height:30px}
+main{max-width:1080px;margin:0 auto}
+.pill{display:inline-block;background:var(--brand);color:var(--ink);border:var(--border);box-shadow:var(--shadow-sm);font:700 11px "Space Grotesk";text-transform:uppercase;letter-spacing:.08em;padding:3px 8px}
+h1{font:700 clamp(2.4rem,1.4rem+4vw,4.4rem)/.95 "Space Grotesk";text-transform:uppercase;margin:12px 0}
+h2{font:700 1.6rem "Space Grotesk";text-transform:uppercase;margin:48px 0 16px}
+.lede{max-width:64ch;color:#333;font-size:1.05rem}
+.brut{background:var(--panel);border:var(--border);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.grid h3{font:700 13px "Space Grotesk";text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.grid ul{padding-left:18px}.grid li{margin:3px 0}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw span{width:38px;height:38px;border:var(--border)}
+
+.shot{display:grid;grid-template-columns:210px 1fr;gap:28px;padding:28px 0;border-top:var(--border)}
+@media (max-width:640px){.shot{grid-template-columns:1fr}.frame{margin:0 auto}}
+.frame{position:relative;width:210px;aspect-ratio:9/16;overflow:hidden;background:var(--bg);border:var(--border);box-shadow:var(--shadow);
+  background-image:radial-gradient(#0d0d0d22 1px,transparent 1px);background-size:14px 14px}
+.frame.yel{background-color:var(--accent)}.frame.red{background-color:var(--brand)}.frame.ink{background-color:var(--ink)}
+.cap{position:absolute;left:12px;right:12px;bottom:34px;text-align:center}
+.cap span{display:inline-block;background:var(--ink);color:#fff;font:700 13px "Space Grotesk";text-transform:uppercase;padding:3px 7px;box-shadow:3px 3px 0 var(--accent)}
+.cap b{background:var(--accent);color:var(--ink)}
+.num{font:700 12px "Space Grotesk";color:var(--muted);letter-spacing:.06em}
+.shot h3{font:700 1.3rem "Space Grotesk";text-transform:uppercase;margin:2px 0 10px}
+.vo{font:500 1.05rem/1.45 "Space Grotesk";background:var(--accent);border:var(--border);box-shadow:var(--shadow-sm);padding:8px 12px;margin-bottom:14px}
+dl{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:.93rem}
+dt{font:700 11px "Space Grotesk";letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+
+/* peces dels fotogrames */
+.a{position:absolute}
+.box{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:700;text-transform:uppercase;display:grid;place-items:center;text-align:center}
+.stk{background:var(--brand);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:700 11px "Space Grotesk";text-transform:uppercase;padding:2px 7px}
+.word{font:700 34px/0.9 "Space Grotesk";text-transform:uppercase;letter-spacing:-.01em}
+.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.cg i{aspect-ratio:1;background:#fff;border:2px solid var(--ink);font:700 7px/1 "Space Grotesk";font-style:normal;display:grid;place-items:center;text-align:center;overflow:hidden;padding:1px}
+.cg i.on{background:var(--live)}
+.qr{background:
+ conic-gradient(from 90deg at 30% 30%,#0d0d0d 25%,#fff 0 50%,#0d0d0d 0 75%,#fff 0) 0 0/10px 10px;border:3px solid var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#0d0d0d" d="M9.68 7.7L53.67 7.7L53.67 46.4L58.33 51.05L49.08 60.3L40.47 51.7L9.68 51.7Z"/><path fill="#0d0d0d" d="M5.68 3.7L49.67 3.7L49.67 42.4L54.33 47.05L45.08 56.3L36.47 47.7L5.68 47.7Z"/><path fill="#ffe234" d="M9.68 7.7L45.67 7.7L45.67 44.06L48.67 47.05L45.08 50.64L38.13 43.7L9.68 43.7Z"/><path fill="#0d0d0d" d="M21.07 15.6L39.67 12.9L39.67 30.1L36.47 30.1L36.47 16.97L24.28 18.74L24.28 32.3L21.07 32.3ZM14.27 35.28A4.9 3.6 -20 1 1 23.48 31.92A4.9 3.6 -20 1 1 14.27 35.28ZM28.77 32.68A4.9 3.6 -20 1 1 37.98 29.32A4.9 3.6 -20 1 1 28.77 32.68Z"/></svg>
+  QUINAPP · REEL 01 · STORYBOARD
+</header>
+<main>
+<span class="pill">Motion graphics · català</span>
+<h1>Ha arribat<br>la quina musical</h1>
+<p class="lede">Reel explicatiu en motion graphics amb l'estètica de la web: paper puntejat, caixes amb vora de 3 px i ombra dura, adhesius vermells, groc per al que importa i Space Grotesk en majúscules. La interfície real només apareix un parell de cops, dins d'un marc de mòbil, com a prova. La gent ha d'entendre la idea sense llegir res i acabar entrant a la web.</p>
+
+<h2>Sistema</h2>
+<div class="grid">
+  <div class="brut"><h3>Món</h3><ul><li>Paper <code>#faf9f6</code> amb trama de punts suau.</li><li>Fons groc o vermell a pantalla completa per als cops d'efecte (01, 09).</li><li>Tot són caixes neobrutalistes: vora de 3 px i ombra dura de 5 px.</li></ul></div>
+  <div class="brut"><h3>Color amb sentit</h3><div class="sw"><span style="background:#faf9f6"></span><span style="background:#0d0d0d"></span><span style="background:#ffe234"></span><span style="background:#ff4b4b"></span><span style="background:#00c896"></span></div><p style="margin-top:8px">Groc = el que importa · vermell = adhesius i accions · verd = ha sonat / vàlid, com a la web.</p></div>
+  <div class="brut"><h3>Tipografia</h3><ul><li><b>Space Grotesk Bold</b> en majúscules per a tot: títols, adhesius i subtítols.</li><li>Subtítols de 1–3 paraules en caixa negra amb ombra groga; les claus, sobre groc.</li></ul></div>
+  <div class="brut"><h3>Moviment "pum pum pum"</h3><ul><li><b>Slam:</b> entra gran, xoca a 100 % amb rebot i sacseja la càmera.</li><li><b>Press:</b> els botons s'enfonsen cap a la seva ombra (com a la web).</li><li>Talls secs al ritme de la veu; res lent.</li></ul></div>
+</div>
+
+<h2>Plans</h2>
+
+<section class="shot"><div class="frame yel">
+  <div class="a stk" style="left:22px;top:40px;transform:rotate(-8deg)">NOU!</div>
+  <div class="a word" style="left:0;right:0;top:120px;text-align:center;font-size:40px;text-shadow:4px 4px 0 #fff">QUINAPP</div>
+  <div class="a" style="left:20px;top:200px;width:14px;height:8px;background:#ff4b4b;border:2px solid #0d0d0d;transform:rotate(30deg)"></div>
+  <div class="a" style="right:30px;top:90px;width:10px;height:16px;background:#fff;border:2px solid #0d0d0d;transform:rotate(-20deg)"></div>
+  <div class="a" style="right:50px;top:230px;width:16px;height:9px;background:#0d0d0d;transform:rotate(12deg)"></div>
+  <div class="cap"><span>per <b>fi!</b></span></div>
+</div><div>
+  <p class="num">01 · GANXO</p><h3>L'anunci èpic</h3>
+  <p class="vo">"Ha arribat per fi el que tothom demanava!"</p>
+  <dl><dt>Pantalla</dt><dd>Fons groc. QUINAPP gegant fa slam des de dalt amb sacsejada; pluja de confeti (rectangles vermells, blancs i negres amb vora); adhesiu "NOU!" girant.</dd>
+  <dt>Moviment</dt><dd>Escala 300 → 100 % en 6 fotogrames amb rebot; confeti amb gravetat i rotació.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:22px;right:22px;top:80px;height:100px;font-size:15px">QUI HO<br>DEMANAVA?</div>
+  <div class="a word" style="left:0;right:0;top:200px;text-align:center;font-size:56px">0</div>
+  <div class="a" style="left:0;right:0;top:262px;text-align:center;font:700 10px 'Space Grotesk'">PERSONES</div>
+  <div class="cap"><span>no ho demanava <b>ningú</b></span></div>
+</div><div>
+  <p class="num">02 · GIR</p><h3>…ningú</h3>
+  <p class="vo">"…Bé, en realitat no ho demanava ningú. Però mira, aquí la teniu."</p>
+  <dl><dt>Pantalla</dt><dd>Tot es congela (efecte "rec scratch"): el groc s'apaga a paper i el confeti cau a terra. Apareix la caixa "QUI HO DEMANAVA?" i un comptador que va de 1.000.000 a <b>0 persones</b>.</dd>
+  <dt>Moviment</dt><dd>Comptador ràpid cap avall amb frenada; a "aquí la teniu" la caixa fa press.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <svg class="a" style="left:66px;top:70px;width:78px" viewBox="0 0 64 64"><path fill="#0d0d0d" d="M9.68 7.7L53.67 7.7L53.67 46.4L58.33 51.05L49.08 60.3L40.47 51.7L9.68 51.7Z"/><path fill="#0d0d0d" d="M5.68 3.7L49.67 3.7L49.67 42.4L54.33 47.05L45.08 56.3L36.47 47.7L5.68 47.7Z"/><path fill="#ffe234" d="M9.68 7.7L45.67 7.7L45.67 44.06L48.67 47.05L45.08 50.64L38.13 43.7L9.68 43.7Z"/><path fill="#0d0d0d" d="M21.07 15.6L39.67 12.9L39.67 30.1L36.47 30.1L36.47 16.97L24.28 18.74L24.28 32.3L21.07 32.3ZM14.27 35.28A4.9 3.6 -20 1 1 23.48 31.92A4.9 3.6 -20 1 1 14.27 35.28ZM28.77 32.68A4.9 3.6 -20 1 1 37.98 29.32A4.9 3.6 -20 1 1 28.77 32.68Z"/></svg>
+  <div class="a stk" style="left:58px;top:170px">QUINA MUSICAL</div>
+  <div class="a word" style="left:0;right:0;top:200px;text-align:center">QUINAPP</div>
+  <div class="cap"><span>la quina <b>musical</b></span></div>
+</div><div>
+  <p class="num">03 · MARCA</p><h3>El logo</h3>
+  <p class="vo">"QuinApp: la quina musical."</p>
+  <dl><dt>Pantalla</dt><dd>El símbol (bafarada groga amb nota) cau i rebota; la nota fa un saltet. Sota, l'adhesiu vermell "QUINA MUSICAL" i el wordmark, exactament com a la portada de la web.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:14px;right:14px;top:60px;padding:6px;display:block">
+    <div class="cg">
+      <i>7</i><i>23</i><i class="on">Last Christ­mas</i><i>41</i><i>58</i>
+      <i>12</i><i class="on">Teresa Rampell</i><i>36</i><i>64</i><i class="on">Jenifer</i>
+      <i>3</i><i>29</i><i class="on">Fiebre</i><i>47</i><i>75</i>
+    </div>
+  </div>
+  <div class="a stk" style="right:16px;top:190px;transform:rotate(6deg);background:#ffe234">♪ CANÇONS</div>
+  <div class="cap"><span>en lloc de números, <b>cançons</b></span></div>
+</div><div>
+  <p class="num">04 · LA IDEA</p><h3>Números → cançons</h3>
+  <p class="vo">"La quina de tota la vida… però en lloc de números, cançons."</p>
+  <dl><dt>Pantalla</dt><dd>Un cartó clàssic de 3×5 amb números. A "cançons", les caselles giren una a una (flip) i es converteixen en títols reals: Last Christmas, Teresa Rampell, Jenifer…</dd>
+  <dt>Moviment</dt><dd>Flip en Y de 6 fotogrames per casella, en cascada diagonal.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:20px;right:20px;top:46px;height:52px;font-size:13px"><span>● SPOTIFY</span></div>
+  <div class="a box" style="left:20px;right:20px;top:112px;height:52px;font-size:13px">ESCRIU-LES ▍</div>
+  <div class="a box" style="left:20px;right:20px;top:178px;height:52px;font-size:13px;background:#ffe234">CSV · EXCEL</div>
+  <div class="a stk" style="right:10px;top:236px;transform:rotate(-6deg)">T'HEM VIST</div>
+  <div class="cap"><span>que ets de fer <b>excels</b></span></div>
+</div><div>
+  <p class="num">05 · LA MÚSICA</p><h3>Tres maneres</h3>
+  <p class="vo">"Poses la música que vulguis: connectes Spotify, l'escrius a mà… o puges un CSV, que ja sabem que ets de fer Excels."</p>
+  <dl><dt>Pantalla</dt><dd>Tres caixes entren una per paraula: SPOTIFY (punt verd), ESCRIU-LES (amb el cursor escrivint "Manel - Teresa Rampell"), CSV · EXCEL (amb una mini quadrícula de full de càlcul). A "Excels" la caixa tremola i hi cau l'adhesiu "T'HEM VIST".</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:26px;top:60px;width:110px;height:140px;transform:rotate(-8deg)"></div>
+  <div class="a box" style="left:46px;top:56px;width:110px;height:140px;transform:rotate(4deg)"></div>
+  <div class="a box" style="left:60px;top:66px;width:110px;height:140px;display:block;padding:6px">
+    <div class="cg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="qr" style="width:40px;height:40px;margin:8px auto 0"></div>
+  </div>
+  <div class="a stk" style="left:20px;top:226px;background:#ffe234">IMPRIMIR</div>
+  <div class="a stk" style="right:20px;top:226px">AL MÒBIL</div>
+  <div class="cap"><span>únics, amb <b>QR</b></span></div>
+</div><div>
+  <p class="num">06 · CARTONS</p><h3>Una pila de cartons</h3>
+  <p class="vo">"QuinApp et fa els cartons. Únics, amb QR. Per imprimir… o directament al mòbil."</p>
+  <dl><dt>Pantalla</dt><dd>Els cartons surten d'una ranura i fan un ventall; cadascun amb una graella diferent i el seu QR. A "imprimir" un full baixa; a "mòbil" un cartó vola a dins d'un marc de telèfon.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:22px;right:22px;top:90px;height:56px;font-size:24px;letter-spacing:.2em">489984</div>
+  <div class="a box" style="left:60px;right:60px;top:166px;height:44px;background:#ff4b4b;font-size:14px">JUGAR</div>
+  <div class="a stk" style="left:20px;top:46px;transform:rotate(-5deg);background:#00c896">SENSE COMPTE</div>
+  <div class="cap"><span>entren amb un <b>PIN</b></span></div>
+</div><div>
+  <p class="num">07 · JUGADORS</p><h3>Només un PIN</h3>
+  <p class="vo">"Els jugadors no necessiten compte: entren amb un PIN i a jugar."</p>
+  <dl><dt>Pantalla</dt><dd>El camp "PIN de la partida" de la web en gran; els dígits cauen un per un. Adhesiu verd "SENSE COMPTE". A "a jugar", el botó JUGAR fa press.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:18px;right:18px;top:40px;height:62px;background:#ffe234;display:block;padding:6px"><div style="font:700 8px 'Space Grotesk'">SONA ARA</div><div style="font:700 15px 'Space Grotesk'">L'Empordà</div></div>
+  <div class="a box" style="left:18px;right:18px;top:118px;padding:6px;display:block">
+    <div class="cg"><i class="on">✓</i><i></i><i class="on">✓</i><i></i><i class="on">✓</i><i></i><i class="on">✓</i><i></i><i></i><i class="on">✓</i></div>
+  </div>
+  <div class="a stk" style="right:16px;top:212px;transform:rotate(8deg);font-size:16px">SOL!</div>
+  <div class="cap"><span>es marca <b>sol</b></span></div>
+</div><div>
+  <p class="num">08 · EL MOMENT MÀGIC</p><h3>El cartó es marca sol</h3>
+  <p class="vo">"Sona la cançó… i el cartó es marca sol. Sí, sol. Tu només has de cantar."</p>
+  <dl><dt>Pantalla</dt><dd>Caixa groga "SONA ARA" amb un equalitzador que balla; al cartó, la casella d'aquesta cançó es torna verda amb ✓. Tres cançons seguides, tres caselles. A "Sí, sol", adhesiu "SOL!" gegant.</dd>
+  <dt>Prova real</dt><dd>1,5 s de la gravació real (el cartó de la Laia marcant-se) dins d'un marc de mòbil neobrutalista.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame red">
+  <div class="a word" style="left:0;right:0;top:110px;text-align:center;font-size:54px;color:#fff;text-shadow:5px 5px 0 #0d0d0d;transform:rotate(-6deg)">QUINA!</div>
+  <div class="a box" style="left:50px;right:50px;top:200px;height:40px;font-size:13px;background:#ffe234">LÍNIA ✓</div>
+  <div class="cap"><span><b>quina!</b></span></div>
+</div><div>
+  <p class="num">09 · CLÍMAX</p><h3>Línia! Quina!</h3>
+  <p class="vo">"Línia! …Quina!"</p>
+  <dl><dt>Pantalla</dt><dd>Fila completa del cartó il·luminada i segell groc "LÍNIA!" amb slam. Després el fons es torna vermell i "QUINA!" gegant amb sacsejada forta i confeti.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a qr" style="left:55px;top:60px;width:100px;height:100px"></div>
+  <div class="a" style="left:50px;right:50px;top:104px;height:4px;background:#ff4b4b;box-shadow:0 0 0 2px #0d0d0d"></div>
+  <div class="a box" style="left:44px;right:44px;top:186px;height:42px;background:#00c896;font-size:14px">✓ VÀLID</div>
+  <div class="a stk" style="left:16px;top:40px;transform:rotate(-7deg)">EL LLEST?</div>
+  <div class="cap"><span>escaneges el <b>QR</b></span></div>
+</div><div>
+  <p class="num">10 · VALIDAR</p><h3>Res de trampes</h3>
+  <p class="vo">"I si algú s'hi fa el llest, escanneges el QR i ho saps a l'instant."</p>
+  <dl><dt>Pantalla</dt><dd>Adhesiu "EL LLEST?" sobre un cartó; un QR gran amb una línia vermella d'escaneig que baixa; a "a l'instant", caixa verda "✓ VÀLID".</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame">
+  <div class="a box" style="left:16px;top:50px;width:100px;height:40px;font-size:11px;transform:rotate(-4deg)">DINAR DE NADAL</div>
+  <div class="a box" style="right:16px;top:100px;width:80px;height:40px;font-size:11px;transform:rotate(5deg);background:#ffe234">CASAL</div>
+  <div class="a box" style="left:24px;top:150px;width:80px;height:40px;font-size:11px;transform:rotate(3deg)">FEINA</div>
+  <div class="a box" style="right:28px;top:196px;width:70px;height:40px;font-size:11px;transform:rotate(-6deg);background:#ff4b4b">BAR</div>
+  <div class="cap"><span><b>on vulguis</b></span></div>
+</div><div>
+  <p class="num">11 · ON SIGUI</p><h3>Allà on vulguis</h3>
+  <p class="vo">"Al dinar de Nadal, al casal, a la feina, al bar… on vulguis."</p>
+  <dl><dt>Pantalla</dt><dd>Quatre adhesius-caixa cauen un per paraula i s'amunteguen torçats; a "on vulguis" tots surten volant i queda "ON VULGUIS" en gran.</dd></dl>
+</div></section>
+
+<section class="shot"><div class="frame yel">
+  <svg class="a" style="left:80px;top:40px;width:50px" viewBox="0 0 64 64"><path fill="#0d0d0d" d="M9.68 7.7L53.67 7.7L53.67 46.4L58.33 51.05L49.08 60.3L40.47 51.7L9.68 51.7Z"/><path fill="#0d0d0d" d="M5.68 3.7L49.67 3.7L49.67 42.4L54.33 47.05L45.08 56.3L36.47 47.7L5.68 47.7Z"/><path fill="#fff" d="M9.68 7.7L45.67 7.7L45.67 44.06L48.67 47.05L45.08 50.64L38.13 43.7L9.68 43.7Z"/></svg>
+  <div class="a box" style="left:14px;right:14px;top:120px;height:44px;font-size:12px;text-transform:none">quinapp.ipaud.dev ▍</div>
+  <div class="a box" style="left:30px;right:30px;top:180px;height:40px;background:#ff4b4b;font-size:12px">ORGANITZA UNA PARTIDA</div>
+  <div class="a" style="left:0;right:0;top:236px;text-align:center;font:700 10px 'Space Grotesk';letter-spacing:.15em">JUGA · CANTA · VALIDA</div>
+  <div class="cap"><span>que soni la <b>quina!</b></span></div>
+</div><div>
+  <p class="num">12 · CTA</p><h3>Entra a la web</h3>
+  <p class="vo">"Entra a quinapp punt ipaud punt dev, munta la teva… i que soni la quina!"</p>
+  <dl><dt>Pantalla</dt><dd>La URL s'escriu dins d'una caixa tipus navegador; el botó "ORGANITZA UNA PARTIDA" de la web fa press; tanca amb el logo i el lema del peu de la web: "JUGA · CANTA · VALIDA". Confeti final.</dd></dl>
+</div></section>
+
+<h2>Producció</h2>
+<div class="grid">
+  <div class="brut"><h3>Kit d'EffectCraft</h3><ul><li>Fons paper puntejat i fons de color a pantalla completa</li><li>Caixa neobrutalista (vora + ombra dura) i adhesiu</li><li>Símbol i wordmark de QuinApp en vectors</li><li>Cartó 3×5 amb flip i marcatge</li><li>Confeti, slam amb sacsejada, press</li><li>Subtítols de caixa negra</li></ul></div>
+  <div class="brut"><h3>Ja gravat</h3><ul><li>Cartó que es marca sol (pla 08)</li><li>Validar per codi (pla 10, opcional)</li><li>Pantalla gran (opcional)</li></ul></div>
+  <div class="brut"><h3>Falta</h3><ul><li>La veu en off</li><li>Música de Nadal lliure de drets</li><li>Space Grotesk instal·lada al Mac</li></ul></div>
+</div>
+</main>
+</body>
+</html>
