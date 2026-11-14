@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>He fet això! · Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Identitat de la sèrie "HE FET AIXÒ!": negre + blanc fixos, accent per episodi (?c=ffe234). */
+:root{ --ink:#111111; --paper:#f5f5f2; --accent:#ffe234; --dur:2.8s; }
+*{box-sizing:border-box;margin:0}
+body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16px;padding:16px;font-family:Inter,system-ui,sans-serif;color:var(--paper)}
+.stage{position:relative;width:min(405px,92vw);aspect-ratio:9/16;background:var(--ink);overflow:hidden;border-radius:6px;box-shadow:0 20px 60px #0008}
+.stage *{position:absolute}
+/* Línia de tasca */
+.task{left:8%;top:30%;font:600 clamp(18px,7vw,30px) "IBM Plex Mono",monospace;color:var(--paper);display:flex;align-items:center;gap:.5em;opacity:0}
+.task .box{position:relative;width:1.1em;height:1.1em;border:3px solid var(--paper);border-radius:3px}
+.task svg{position:absolute;inset:-25%;width:150%;height:150%}
+.task svg path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+.task .name{position:relative}
+.task .name::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.cursor{display:inline-block;width:.55em;height:1em;background:var(--paper);margin-left:2px;animation:blink .5s steps(1) infinite}
+/* Títol */
+.he{left:6%;top:41%;font:900 clamp(60px,25vw,120px)/.86 Inter;letter-spacing:-.04em;color:var(--paper);opacity:0}
+.aixo{left:5%;top:56%;font:900 clamp(70px,30vw,146px)/.86 Inter;letter-spacing:-.05em;color:var(--accent);opacity:0;transform-origin:20% 80%}
+.tag{left:7%;top:78%;font:600 clamp(12px,4.4vw,19px) "IBM Plex Mono";letter-spacing:.12em;text-transform:uppercase;background:var(--paper);color:var(--ink);padding:.4em .7em;opacity:0}
+.wipe{left:0;top:0;width:100%;height:100%;background:var(--accent);transform:translateY(105%)}
+.shake{left:0;top:0;width:100%;height:100%}
+
+.play .task{animation:in .18s ease-out .05s forwards}
+.play .task svg path{animation:draw .22s ease-out .55s forwards}
+.play .task .name::after{animation:strike .2s ease-out .78s forwards}
+.play .cursor{animation:blink .5s steps(1) infinite, hide 0s .5s forwards}
+.play .task{animation:in .18s ease-out .05s forwards, out .2s ease-in 1.75s forwards}
+.play .he{animation:slam .26s cubic-bezier(.2,1.6,.4,1) .95s forwards}
+.play .aixo{animation:slamBig .3s cubic-bezier(.2,1.7,.4,1) 1.15s forwards}
+.play .shake{animation:shake .28s ease-out 1.2s}
+.play .tag{animation:tag .25s cubic-bezier(.2,1.4,.4,1) 1.5s forwards}
+.play .wipe{animation:wipe .35s cubic-bezier(.7,0,.3,1) 2.35s forwards}
+
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-14px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes strike{to{transform:scaleX(1)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes hide{to{opacity:0}}
+@keyframes slam{0%{opacity:0;transform:scale(2.4) translateY(-40%)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes slamBig{0%{opacity:0;transform:scale(3) rotate(-4deg)}60%{opacity:1}100%{opacity:1;transform:rotate(-4deg)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,6px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+@keyframes tag{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes wipe{to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.play *{animation-duration:1ms!important}}
+/* ?full=1: l'escenari ocupa tota la finestra (per gravar-lo a 1080×1920). */
+body.full{padding:0;background:var(--ink);display:block}
+body.full .stage{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+body.full .controls{display:none}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font:500 13px "IBM Plex Mono"}
+button,input{font:inherit;padding:8px 12px;border-radius:4px;border:1px solid #555;background:#1b1b1b;color:#f5f5f2}
+button{cursor:pointer}button:hover{background:#333}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Animació d'entrada de la sèrie He fet això">
+  <div class="shake" id="shake">
+    <div class="task"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="name" id="name">quinapp</span><span class="cursor"></span></div>
+    <div class="he">HE FET</div>
+    <div class="aixo">AIXÒ!</div>
+    <div class="tag" id="tag">EP. 01 · QUINAPP</div>
+  </div>
+  <div class="wipe"></div>
+</div>
+<div class="controls">
+  <button type="button" id="replay">▶ Tornar a reproduir</button>
+  <label>Projecte <input id="p" value="quinapp" size="10"></label>
+  <label>Ep. <input id="ep" value="01" size="3"></label>
+  <label>Accent <input id="c" value="ffe234" size="7"></label>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+['p', 'ep', 'c'].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
+if (q.get('full')) document.body.classList.add('full');
+function apply() {
+  document.documentElement.style.setProperty('--accent', '#' + $('c').value.replace('#', ''));
+  $('name').textContent = $('p').value.toLowerCase();
+  $('tag').textContent = `EP. ${$('ep').value} · ${$('p').value.toUpperCase()}`;
+}
+function replay() {
+  apply();
+  const s = $('stage');
+  s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
+}
+$('replay').addEventListener('click', replay);
+['p', 'ep', 'c'].forEach((k) => $(k).addEventListener('change', replay));
+// En mode gravació (?full=1) no arrenca sol: l'arrenca el gravador.
+if (q.get('full')) apply(); else replay();
+</script>
+</body>
+</html>
