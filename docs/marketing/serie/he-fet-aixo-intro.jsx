@@ -1,6 +1,6 @@
 /*
- * HE FET AIXÒ! · intro de la serie (2,8 s, 1080×1920). Réplica del animatic
- * serie/intro-animatic.html. Crea la comp "INTRO_HE_FET_AIXO" en EffectCraft.
+ * HE FET AIXÒ! · intro de la serie, estilo terminal (el elegido). 2,8 s, 1080×1920. Réplica del animatic
+ * serie/intro-animatic.html?style=terminal. Crea la comp "INTRO_HE_FET_AIXO" en EffectCraft.
  *
  * Cambia solo estos tres valores para cada episodio:
  */
@@ -127,6 +127,16 @@ var ACCENT = '#ffe234';     // color del proyecto (QuinApp amarillo; Contrasta #
   keys(tag, 'ADBE Position', [1.5, 1.5 + 8 * F], [[tagTxt[0] - 80, tagTxt[1]], tagTxt]);
   tr(tagBox, 'ADBE Opacity').setValuesAtTimes([1.5, 1.5 + 4 * F], [0, 100]);
   tr(tag, 'ADBE Opacity').setValuesAtTimes([1.5, 1.5 + 4 * F], [0, 100]);
+
+  // --- Firma ipaud.dev, pequeña abajo en gris (aparece a 0,2 s y se queda).
+  var sig = c.layers.addText('ipaud.dev');
+  var sp = sig.property('ADBE Text Properties').property('ADBE Text Document'), sd = sp.value;
+  sd.resetCharStyle();
+  sd.font = MONO; sd.fontSize = 36; sd.fillColor = PAPER; sd.applyFill = true; sd.applyStroke = false;
+  sd.justification = ParagraphJustification.CENTER_JUSTIFY; sd.tracking = 80;
+  sp.setValue(sd);
+  tr(sig, 'ADBE Position').setValue([W / 2, 1850]);
+  tr(sig, 'ADBE Opacity').setValuesAtTimes([0.2, 0.2 + 9 * F], [0, 55]);
 
   // --- Cortinilla del color de acento (2,35 s) que da paso al episodio.
   var wipe = c.layers.addSolid(ACC, 'Cortineta', W, H, 1);
