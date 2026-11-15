@@ -5,7 +5,7 @@
  *
  * Una sesión de terminal: se escribe `he-fet-aixo --projecte <p> --ep <n>`,
  * spinner, "✔ fet.", banner ASCII "HE FET / AIXÒ!" (rectángulos vectoriales),
- * metadatos (episodi, projecte, autor ipaud.dev), `clear` y cortinilla verde.
+ * metadatos (episodi, projecte, autor ipaud.dev), `quinapp@ipaud ~ % ready`, pausa y cortinilla verde.
  *
  * Para cada episodio cambia solo estas dos líneas (el verde es fijo de la serie):
  */
@@ -13,7 +13,7 @@ var PROJECTE = 'quinapp';
 var EPISODI = '01';
 
 (function () {
-  var W = 1080, H = 1920, DUR = 3.0, F = 1 / 30;
+  var W = 1080, H = 1920, DUR = 3.9, F = 1 / 30;
   function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
   var BG = hex('#0c0c0c'), BAR = hex('#141414'), FG = hex('#e8e8e3'), DIM = hex('#7d7d78'), GREEN = hex('#33ff66');
   var MONO = 'IBMPlexMono-SemiBold', MONO_B = 'IBMPlexMono-SemiBold'   // ponytail: no hi ha Plex Bold instal·lada;
@@ -180,18 +180,24 @@ var EPISODI = '01';
     window_(k1, T_META + m * 0.08); window_(v1, T_META + m * 0.08);
   }
 
-  // --- Prompt final + `clear` (escrito) + cortinilla verde.
+  // --- Prompt final del projecte + `ready` (escrit) + pausa per llegir + cortineta verda.
   var PY = MY + 4 * LH;
-  var T_PROMPT = T_META + 0.32, T_CLEAR = T_PROMPT + 0.28, T_WIPE = T_CLEAR + 5 * 0.03 + 0.08;
-  var p1 = hang(text(c, 'pau@ipaud', MONO, SIZE, GREEN, [col(0), PY])); window_(p1, T_PROMPT);
-  var p2 = hang(text(c, '~ %', MONO, SIZE, DIM, [col(10), PY])); window_(p2, T_PROMPT);
-  var clr = hang(text(c, ' ', MONO, SIZE, FG, [col(14), PY]));
-  srcExpr(clr, idx(T_CLEAR, 1 / 0.03, 5) + ' ' + lit([' ', 'c', 'cl', 'cle', 'clea', 'clear']) + '[n]');
+  var HOST = PROJECTE + '@ipaud', TC = HOST.length + 1, CC = HOST.length + 5;   // columnes de "~ %" i de l'ordre
+  var WORD = 'ready', WCPS = 1 / 0.04, HOLD = 0.9;   // HOLD: temps de lectura abans de la cortineta
+  var T_PROMPT = T_META + 0.32, T_CLEAR = T_PROMPT + 0.28, T_TYPED = T_CLEAR + WORD.length / WCPS;
+  var T_WIPE = T_TYPED + HOLD;
+  var p1 = hang(text(c, HOST, MONO, SIZE, GREEN, [col(0), PY])); window_(p1, T_PROMPT);
+  var p2 = hang(text(c, '~ %', MONO, SIZE, DIM, [col(TC), PY])); window_(p2, T_PROMPT);
+  var clr = hang(text(c, ' ', MONO, SIZE, FG, [col(CC), PY]));
+  var wf = [' '];
+  for (var wi = 1; wi <= WORD.length; wi++) wf.push(WORD.substr(0, wi));
+  srcExpr(clr, idx(T_CLEAR, WCPS, WORD.length) + ' ' + lit(wf) + '[n]');
   window_(clr, T_PROMPT);
   var cur2 = shape(c, 'Cursor final');
   var c2v = vgroup(cur2); rect(c2v, [27, 50], [0, -16]); fill(c2v, FG);
-  tr(cur2, 'ADBE Position').expression = idx(T_CLEAR, 1 / 0.03, 5) + ' [' + col(14) + ' + n * ' + CW + ' + 13, ' + PY + ']';
-  window_(cur2, T_PROMPT);
+  tr(cur2, 'ADBE Position').expression = idx(T_CLEAR, WCPS, WORD.length) + ' [' + col(CC) + ' + n * ' + CW + ' + 13, ' + PY + ']';
+  // Cursor parpellejant durant la pausa de lectura.
+  tr(cur2, 'ADBE Opacity').expression = 'time < ' + T_PROMPT.toFixed(3) + ' ? 0 : (time > ' + T_TYPED.toFixed(3) + ' && time * 4 % 2 >= 1 ? 0 : 100)';
 
   // --- Líneas de escaneo (repetidor) sobre todo el terminal.
   var scan = shape(c, 'Linies escaneig');
