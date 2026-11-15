@@ -116,6 +116,7 @@ async function liveScenes() {
   save({ cardCode });
 
   // S5 · Suenan canciones y el cartón se marca solo; canta línea y quina en cuanto puede.
+  // ponytail: grabado con la web antigua (auto-marcado). Desde feat/manual-marking el jugador toca cada casilla: hay que rehacer este paso con taps.
   const claimBtn = (t) => player.getByRole('button', { name: new RegExp(`cantar ${t}`, 'i') });
   console.log(await record(player, out('s5_marca_sol'), async () => {
     for (const t of ['línia', 'quina']) {

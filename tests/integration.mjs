@@ -140,6 +140,12 @@ try {
   });
   assert.equal(typeof claim.valid, 'boolean');
 
+  // The digital card is marked only by the player's taps, even after a song was drawn.
+  const playRes = await api(`/play-card?pin=TEST1&card=${encodeURIComponent(cards.cards[0].id)}`);
+  const playHtml = await playRes.text();
+  assert.ok(playHtml.includes('toggleMark'), 'player card should let the player mark cells');
+  assert.ok(!playHtml.includes('drawnKeys'), 'player card must not auto-mark drawn songs');
+
   const parsedCsv = await api('/api/tools/parse-csv', {
     method: 'POST',
     body: { csvText: 'artist,title\nX,SongX\nY,SongY\nZ,SongZ\nK,SongK\nL,SongL\nM,SongM\nN,SongN\nO,SongO\nP,SongP\nQ,SongQ\nR,SongR\nS,SongS\nT,SongT\nU,SongU\nV,SongV' },

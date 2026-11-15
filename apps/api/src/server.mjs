@@ -1122,7 +1122,15 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
     const pin = ${jsStringLiteral(pin)};
     const cardId = ${jsStringLiteral(card.id)};
     const cardSongs = ${jsonForScript(card.songs)};
+    // Only the player marks the card: a tap toggles a cell, nothing is marked
+    // automatically when a song plays. Mistakes stay until the player fixes
+    // them; the server checks claims against the songs actually drawn.
+    const marksKey = \`quinapp-\${pin}-\${cardId}-marks\`;
     let marked = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(marksKey) || '[]');
+      if (Array.isArray(saved)) saved.forEach(idx => { if (Number.isInteger(idx) && idx >= 0 && idx < cardSongs.length) marked.add(idx); });
+    } catch {}
     let drawnSongs = [];
     let eventSource = null;
 
@@ -1159,25 +1167,7 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
       } else {
         marked.add(idx);
       }
-      localStorage.setItem(\`quinapp-\${pin}-\${cardId}-marks\`, JSON.stringify([...marked]));
-      renderGrid();
-    }
-
-    function updateDrawn() {
-      const drawnKeys = new Set(drawnSongs.map(s => \`\${s.artist}::\${s.title}\`));
-      marked.clear();
-      cardSongs.forEach((song, idx) => {
-        if (drawnKeys.has(\`\${song.artist}::\${song.title}\`)) {
-          marked.add(idx);
-        }
-      });
-      const saved = localStorage.getItem(\`quinapp-\${pin}-\${cardId}-marks\`);
-      if (saved) {
-        try {
-          const savedMarks = new Set(JSON.parse(saved));
-          savedMarks.forEach(idx => marked.add(idx));
-        } catch {}
-      }
+      try { localStorage.setItem(marksKey, JSON.stringify([...marked])); } catch {}
       renderGrid();
     }
 
@@ -1218,7 +1208,6 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
         .then(r => r.json())
         .then(d => {
           drawnSongs = d.drawn || [];
-          updateDrawn();
           updateNowPlaying();
         })
         .catch(() => {});

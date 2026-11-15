@@ -15,7 +15,7 @@ Llengua: català. Frases curtes; pausa on hi ha `…`. Exagera les preguntes i l
 | 05 | Spotify · escriu-les · CSV/Excel | **Poses la música que vulguis: connectes Spotify, l'escrius a mà… o puges un CSV, que ja sabem que ets de fer Excels.** |
 | 06 | Pantalla partida: PAPER \| MÒBIL | **I ara ve el millor: tu tries com jugar.** |
 | 07 | Costat PAPER: impressora, cartons amb QR, retolador | **En paper, com sempre: imprimeixes els cartons, cadascun amb el seu QR… i a marcar amb boli, com tota la vida.** |
-| 08 | Costat MÒBIL: PIN, cartó al mòbil que es marca sol | **O en digital, sense imprimir res: cada jugador entra amb un PIN, sense compte… i el cartó del mòbil es marca sol. Tu només has de cantar.** |
+| 08 | Costat MÒBIL: PIN, cartó al mòbil que es marca tocant-lo | **O en digital, sense imprimir res: cada jugador entra amb un PIN, sense compte… i cadascú marca el cartó al mòbil amb el dit. Tu només has de cantar.** |
 | 09 | Paper i mòbil alhora: LÍNIA! QUINA! | **Línia! …Quina!** |
 | 10 | Escàner QR validant un cartó de paper | **I si algú s'hi fa el llest, escanneges el QR del cartó i ho saps a l'instant.** |
 | 11 | Adhesius: dinar de Nadal, casal, feina, bar | **Al dinar de Nadal, al casal, a la feina, al bar… on vulguis.** |
@@ -24,7 +24,7 @@ Llengua: català. Frases curtes; pausa on hi ha `…`. Exagera les preguntes i l
 **Notes de contingut** (tot és cert a la web d'avui):
 - Spotify, escriure/enganxar cançons i pujar CSV o Excel: pantalla "Cançons" de la consola.
 - **Paper:** "Generar cartons" fa cartons únics en PDF (A4 o A5) amb un QR per cartó.
-- **Digital:** els jugadors entren a la portada amb el PIN, sense compte, agafen un cartó digital i es marca sol mentre sonen les cançons (`/play/$pin`).
+- **Digital:** els jugadors entren a la portada amb el PIN, sense compte, agafen un cartó digital i el marquen tocant les cançons que sonen (si s'equivoquen, la reclamació surt no vàlida) (`/play/$pin`).
 - Validar: s'escaneja el QR del cartó de paper (o s'escriu el codi) a `/validate/$pin`.
 - ⚠️ Per **reproduir** Spotify dins el navegador cal compte Premium. El guió diu "connectes Spotify" i no promet res més.
 
