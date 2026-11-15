@@ -5,43 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>He fet això! · Intro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fraunces:opsz,wght@72,800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@800;900&family=Space+Grotesk:wght@700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-/* Identitat de la sèrie "HE FET AIXÒ!": negre + blanc fixos, accent per episodi (?c=ffe234). */
-:root{ --ink:#111111; --paper:#f5f5f2; --accent:#ffe234; --dur:2.8s; }
+/*
+ * Intro de la sèrie "HE FET AIXÒ!" amb quatre estils (?style=):
+ *   taller    · la web personal ipaud.dev (paper, punts, marge de llibreta, Caveat Brush, Space Mono)
+ *   editorial · com Contrasta (paper amb gra, Fraunces, Plex Mono, regla llima)
+ *   terminal  · negre de terminal (Inter Black, Plex Mono)
+ *   brutal    · adhesiu neobrutalista (Space Grotesk, caixes amb ombra dura)
+ * Mateixa seqüència a tots: tasca marcada → HE FET → AIXÒ! → etiqueta → cortina.
+ * Accent per episodi amb ?c= (per defecte, el color de la categoria a ipaud.dev).
+ */
+:root{ --accent:#4d98e8; }
 *{box-sizing:border-box;margin:0}
-body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16px;padding:16px;font-family:Inter,system-ui,sans-serif;color:var(--paper)}
-.stage{position:relative;width:min(405px,92vw);aspect-ratio:9/16;background:var(--ink);overflow:hidden;border-radius:6px;box-shadow:0 20px 60px #0008}
+body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16px;padding:16px;font-family:Inter,system-ui,sans-serif;color:#f5f5f2}
+.stage{position:relative;width:min(405px,92vw);aspect-ratio:9/16;overflow:hidden;border-radius:6px;box-shadow:0 20px 60px #0008;
+  --bg:#111;--fg:#f5f5f2;--task-font:600 7vw/1 "IBM Plex Mono",monospace;--title-font:900 25vw/.86 Inter;--title2-font:900 30vw/.86 Inter;
+  --title2-color:var(--accent);--tag-bg:var(--fg);--tag-fg:var(--bg);--tag-font:600 4.4vw "IBM Plex Mono";background:var(--bg)}
 .stage *{position:absolute}
-/* Línia de tasca */
-.task{left:8%;top:30%;font:600 clamp(18px,7vw,30px) "IBM Plex Mono",monospace;color:var(--paper);display:flex;align-items:center;gap:.5em;opacity:0}
-.task .box{position:relative;width:1.1em;height:1.1em;border:3px solid var(--paper);border-radius:3px}
+.deco{inset:0}
+.task{left:8%;top:30%;font:var(--task-font);color:var(--fg);display:flex;align-items:center;gap:.5em;opacity:0}
+.task .box{position:relative;width:1.1em;height:1.1em;border:3px solid var(--fg);border-radius:3px}
 .task svg{position:absolute;inset:-25%;width:150%;height:150%}
 .task svg path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
 .task .name{position:relative}
 .task .name::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left}
-.cursor{display:inline-block;width:.55em;height:1em;background:var(--paper);margin-left:2px;animation:blink .5s steps(1) infinite}
-/* Títol */
-.he{left:6%;top:41%;font:900 clamp(60px,25vw,120px)/.86 Inter;letter-spacing:-.04em;color:var(--paper);opacity:0}
-.aixo{left:5%;top:56%;font:900 clamp(70px,30vw,146px)/.86 Inter;letter-spacing:-.05em;color:var(--accent);opacity:0;transform-origin:20% 80%}
-.tag{left:7%;top:78%;font:600 clamp(12px,4.4vw,19px) "IBM Plex Mono";letter-spacing:.12em;text-transform:uppercase;background:var(--paper);color:var(--ink);padding:.4em .7em;opacity:0}
+.cursor{display:inline-block;position:relative;width:.55em;height:1em;background:var(--fg);margin-left:2px}
+.he{left:6%;top:41%;font:var(--title-font);letter-spacing:-.04em;color:var(--fg);opacity:0}
+.aixo{left:5%;top:56%;font:var(--title2-font);letter-spacing:-.05em;color:var(--title2-color);opacity:0;transform-origin:20% 80%}
+.scribble{left:6%;top:75%;width:80%;height:6%;opacity:0}
+.scribble path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420}
+.tag{left:7%;top:80%;font:var(--tag-font);letter-spacing:.12em;text-transform:uppercase;background:var(--tag-bg);color:var(--tag-fg);padding:.4em .7em;opacity:0}
 .wipe{left:0;top:0;width:100%;height:100%;background:var(--accent);transform:translateY(105%)}
 .shake{left:0;top:0;width:100%;height:100%}
 
-.play .task{animation:in .18s ease-out .05s forwards}
+/* ── TALLER: la web personal ── */
+.taller{--bg:#f8f6f1;--fg:#181817;--task-font:700 6.6vw/1 "Space Mono",monospace;--title-font:400 27vw/.82 "Caveat Brush",cursive;
+  --title2-font:400 34vw/.82 "Caveat Brush",cursive;--tag-bg:transparent;--tag-fg:#181817;--tag-font:700 4vw "Space Mono"}
+.taller .deco{background:
+  linear-gradient(90deg,transparent 0 9%,#f0642e38 9% calc(9% + 2px),transparent 0),
+  radial-gradient(circle,#18181721 1.2px,transparent 1.4px) 0 0/18px 18px}
+.taller .he{letter-spacing:0;left:12%}.taller .aixo{letter-spacing:0;left:11%;top:55%}
+.taller .task{left:13%}.taller .task .box{border-radius:2px;transform:rotate(-3deg)}
+.taller .tag{left:13%;border:2px dashed #181817;letter-spacing:.06em}
+.taller .scribble{left:12%}
+
+/* ── EDITORIAL: Contrasta ── */
+.editorial{--bg:#f4f6f1;--fg:#10160f;--task-font:600 6.4vw/1 "IBM Plex Mono",monospace;--title-font:800 24vw/.86 Fraunces,serif;
+  --title2-font:800 30vw/.86 Fraunces,serif;--title2-color:#10160f;--tag-bg:var(--accent);--tag-fg:#1f2a1f}
+.editorial .deco{background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");opacity:.12}
+.editorial .he,.editorial .aixo{letter-spacing:-.03em}
+.editorial .aixo{transform-origin:0 100%}
+.editorial .aixo::after{content:"";position:absolute;left:0;right:8%;bottom:.04em;height:.16em;background:var(--accent);z-index:-1}
+.editorial .tag{border-radius:999px}
+
+/* ── BRUTAL: adhesiu ── */
+.brutal{--bg:#faf9f6;--fg:#0d0d0d;--task-font:700 6.4vw/1 "Space Grotesk";--title-font:700 22vw/.9 "Space Grotesk";
+  --title2-font:700 27vw/.9 "Space Grotesk";--title2-color:#0d0d0d;--tag-bg:#ff4b4b;--tag-fg:#0d0d0d;--tag-font:700 4.4vw "Space Grotesk"}
+.brutal .deco{background:radial-gradient(#0d0d0d22 1px,transparent 1.2px) 0 0/14px 14px}
+.brutal .he,.brutal .aixo{background:#fff;border:5px solid #0d0d0d;box-shadow:9px 9px 0 #0d0d0d;padding:.06em .12em .02em;letter-spacing:-.02em}
+.brutal .aixo{background:var(--accent);top:57%}
+.brutal .tag{border:4px solid #0d0d0d;box-shadow:5px 5px 0 #0d0d0d}
+
+.play .task{animation:in .18s ease-out .05s forwards, out .2s ease-in 1.75s forwards}
 .play .task svg path{animation:draw .22s ease-out .55s forwards}
 .play .task .name::after{animation:strike .2s ease-out .78s forwards}
 .play .cursor{animation:blink .5s steps(1) infinite, hide 0s .5s forwards}
-.play .task{animation:in .18s ease-out .05s forwards, out .2s ease-in 1.75s forwards}
 .play .he{animation:slam .26s cubic-bezier(.2,1.6,.4,1) .95s forwards}
 .play .aixo{animation:slamBig .3s cubic-bezier(.2,1.7,.4,1) 1.15s forwards}
+.play .scribble{animation:show 0s 1.42s forwards}
+.play .scribble path{animation:draw2 .3s ease-out 1.42s forwards}
 .play .shake{animation:shake .28s ease-out 1.2s}
-.play .tag{animation:tag .25s cubic-bezier(.2,1.4,.4,1) 1.5s forwards}
+.play .tag{animation:tag .25s cubic-bezier(.2,1.4,.4,1) 1.55s forwards}
 .play .wipe{animation:wipe .35s cubic-bezier(.7,0,.3,1) 2.35s forwards}
-
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;transform:translateY(-14px)}}
 @keyframes draw{to{stroke-dashoffset:0}}
+@keyframes draw2{to{stroke-dashoffset:0}}
+@keyframes show{to{opacity:1}}
 @keyframes strike{to{transform:scaleX(1)}}
 @keyframes blink{50%{opacity:0}}
 @keyframes hide{to{opacity:0}}
@@ -51,41 +92,50 @@ body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16p
 @keyframes tag{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
 @keyframes wipe{to{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.play *{animation-duration:1ms!important}}
-/* ?full=1: l'escenari ocupa tota la finestra (per gravar-lo a 1080×1920). */
-body.full{padding:0;background:var(--ink);display:block}
+body.full{padding:0;background:#000;display:block}
 body.full .stage{width:100vw;height:100vh;border-radius:0;box-shadow:none}
 body.full .controls{display:none}
-
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font:500 13px "IBM Plex Mono"}
-button,input{font:inherit;padding:8px 12px;border-radius:4px;border:1px solid #555;background:#1b1b1b;color:#f5f5f2}
-button{cursor:pointer}button:hover{background:#333}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,input,select{font:inherit;padding:8px 12px;border-radius:4px;border:1px solid #555;background:#1b1b1b;color:#f5f5f2}
+button{cursor:pointer}button:hover{background:#333}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="stage" id="stage" role="img" aria-label="Animació d'entrada de la sèrie He fet això">
-  <div class="shake" id="shake">
+  <div class="deco"></div>
+  <div class="shake">
     <div class="task"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="name" id="name">quinapp</span><span class="cursor"></span></div>
-    <div class="he">HE FET</div>
-    <div class="aixo">AIXÒ!</div>
+    <div class="he" id="he">HE FET</div>
+    <div class="aixo" id="aixo">AIXÒ!</div>
+    <svg class="scribble" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M5 20C70 6 140 26 210 14S330 8 395 18"/></svg>
     <div class="tag" id="tag">EP. 01 · QUINAPP</div>
   </div>
   <div class="wipe"></div>
 </div>
 <div class="controls">
   <button type="button" id="replay">▶ Tornar a reproduir</button>
+  <label>Estil <select id="style"><option>taller</option><option>editorial</option><option>terminal</option><option>brutal</option></select></label>
   <label>Projecte <input id="p" value="quinapp" size="10"></label>
   <label>Ep. <input id="ep" value="01" size="3"></label>
-  <label>Accent <input id="c" value="ffe234" size="7"></label>
+  <label>Accent <input id="c" value="4d98e8" size="7"></label>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-['p', 'ep', 'c'].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
+['p', 'ep', 'c', 'style'].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
 if (q.get('full')) document.body.classList.add('full');
+// Text per estil: al taller s'escriu a mà, en minúscules; als altres, en majúscules.
+const TITLES = { taller: ['He fet', 'això!'], editorial: ['He fet', 'això.'] };
 function apply() {
-  document.documentElement.style.setProperty('--accent', '#' + $('c').value.replace('#', ''));
+  const s = $('stage'), style = $('style').value;
+  s.className = 'stage ' + style;
+  s.style.setProperty('--accent', '#' + $('c').value.replace('#', ''));
+  const [a, b] = TITLES[style] ?? ['HE FET', 'AIXÒ!'];
+  $('he').textContent = a; $('aixo').textContent = b;
   $('name').textContent = $('p').value.toLowerCase();
   $('tag').textContent = `EP. ${$('ep').value} · ${$('p').value.toUpperCase()}`;
+  document.querySelector('.scribble').style.display = style === 'taller' ? '' : 'none';
 }
 function replay() {
   apply();
@@ -93,8 +143,7 @@ function replay() {
   s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
 }
 $('replay').addEventListener('click', replay);
-['p', 'ep', 'c'].forEach((k) => $(k).addEventListener('change', replay));
-// En mode gravació (?full=1) no arrenca sol: l'arrenca el gravador.
+['p', 'ep', 'c', 'style'].forEach((k) => $(k).addEventListener('change', replay));
 if (q.get('full')) apply(); else replay();
 </script>
 </body>
