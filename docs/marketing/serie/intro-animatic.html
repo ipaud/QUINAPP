@@ -13,6 +13,8 @@
  *   editorial · com Contrasta (paper amb gra, Fraunces, Plex Mono, regla llima)
  *   terminal  · negre de terminal (Inter Black, Plex Mono)
  *   brutal    · adhesiu neobrutalista (Space Grotesk, caixes amb ombra dura)
+ *   dev       · terminal + taller: comença al terminal negre i una pàgina de llibreta
+ *               el tapa per al títol escrit a mà (l'estil triat per a la sèrie)
  * Mateixa seqüència a tots: tasca marcada → HE FET → AIXÒ! → etiqueta → cortina.
  * Accent per episodi amb ?c= (per defecte, el color de la categoria a ipaud.dev).
  */
@@ -24,6 +26,7 @@ body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16p
   --title2-color:var(--accent);--tag-bg:var(--fg);--tag-fg:var(--bg);--tag-font:600 4.4vw "IBM Plex Mono";background:var(--bg)}
 .stage *{position:absolute}
 .deco{inset:0}
+.stage .page{z-index:0}.stage .shake{z-index:1}.stage .wipe{z-index:2}
 .task{left:8%;top:30%;font:var(--task-font);color:var(--fg);display:flex;align-items:center;gap:.5em;opacity:0}
 .task .box{position:relative;width:1.1em;height:1.1em;border:3px solid var(--fg);border-radius:3px}
 .task svg{position:absolute;inset:-25%;width:150%;height:150%}
@@ -36,6 +39,11 @@ body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16p
 .scribble{left:6%;top:75%;width:80%;height:6%;opacity:0}
 .scribble path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420}
 .tag{left:7%;top:80%;font:var(--tag-font);letter-spacing:.12em;text-transform:uppercase;background:var(--tag-bg);color:var(--tag-fg);padding:.4em .7em;opacity:0}
+.sig{left:0;right:0;bottom:4.5%;text-align:center;font:700 3.4vw "Space Mono",monospace;letter-spacing:.08em;color:var(--fg);opacity:0}
+.play .sig{animation:sig .3s ease-out .2s forwards}
+.play.dev .sig{animation:sig .3s ease-out 1.25s forwards}
+.dev .sig{color:#181817}
+@keyframes sig{to{opacity:.55}}
 .wipe{left:0;top:0;width:100%;height:100%;background:var(--accent);transform:translateY(105%)}
 .shake{left:0;top:0;width:100%;height:100%}
 
@@ -66,6 +74,27 @@ body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16p
 .brutal .he,.brutal .aixo{background:#fff;border:5px solid #0d0d0d;box-shadow:9px 9px 0 #0d0d0d;padding:.06em .12em .02em;letter-spacing:-.02em}
 .brutal .aixo{background:var(--accent);top:57%}
 .brutal .tag{border:4px solid #0d0d0d;box-shadow:5px 5px 0 #0d0d0d}
+
+/* ── DEV: terminal → llibreta del taller ── */
+.page{display:none}
+.dev{--bg:#111;--fg:#f5f5f2;--task-font:700 6.6vw/1 "Space Mono",monospace;--title-font:400 27vw/.82 "Caveat Brush",cursive;
+  --title2-font:400 34vw/.82 "Caveat Brush",cursive;--tag-bg:#111;--tag-fg:#f5f5f2;--tag-font:700 4vw "Space Mono"}
+.dev .page{display:block;inset:-4% -4%;transform:translateY(110%) rotate(3deg);transform-origin:20% 100%;box-shadow:0 -18px 40px #0007;
+  background:linear-gradient(90deg,transparent 0 12%,#f0642e45 12% calc(12% + 2px),transparent 0),radial-gradient(circle,#18181724 1.2px,transparent 1.4px) 0 0/18px 18px,#f8f6f1}
+.dev .he,.dev .aixo{letter-spacing:0;left:14%;color:#181817}.dev .aixo{left:13%;top:55%;color:var(--accent)}
+.dev .task{left:9%}.dev .scribble{left:14%}
+.dev .tag{left:14%;letter-spacing:.04em}
+.dev .tag::before{content:"> "}
+.play.dev .page{animation:page .32s cubic-bezier(.3,0,.2,1) .95s forwards}
+.play.dev .task{animation:in .18s ease-out .05s forwards, out .16s ease-in 1.02s forwards}
+.play.dev .he{animation:slam .26s cubic-bezier(.2,1.6,.4,1) 1.12s forwards}
+.play.dev .aixo{animation:slamBig .3s cubic-bezier(.2,1.7,.4,1) 1.32s forwards}
+.play.dev .scribble{animation:show 0s 1.6s forwards}
+.play.dev .scribble path{animation:draw2 .3s ease-out 1.6s forwards}
+.play.dev .shake{animation:shake .28s ease-out 1.37s}
+.play.dev .tag{animation:tag .25s cubic-bezier(.2,1.4,.4,1) 1.72s forwards}
+.play.dev .wipe{animation:wipe .35s cubic-bezier(.7,0,.3,1) 2.5s forwards}
+@keyframes page{to{transform:none}}
 
 .play .task{animation:in .18s ease-out .05s forwards, out .2s ease-in 1.75s forwards}
 .play .task svg path{animation:draw .22s ease-out .55s forwards}
@@ -104,18 +133,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <body>
 <div class="stage" id="stage" role="img" aria-label="Animació d'entrada de la sèrie He fet això">
   <div class="deco"></div>
+  <div class="page" aria-hidden="true"></div>
   <div class="shake">
     <div class="task"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="name" id="name">quinapp</span><span class="cursor"></span></div>
     <div class="he" id="he">HE FET</div>
     <div class="aixo" id="aixo">AIXÒ!</div>
     <svg class="scribble" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M5 20C70 6 140 26 210 14S330 8 395 18"/></svg>
     <div class="tag" id="tag">EP. 01 · QUINAPP</div>
+    <div class="sig">ipaud.dev</div>
   </div>
   <div class="wipe"></div>
 </div>
 <div class="controls">
   <button type="button" id="replay">▶ Tornar a reproduir</button>
-  <label>Estil <select id="style"><option>taller</option><option>editorial</option><option>terminal</option><option>brutal</option></select></label>
+  <label>Estil <select id="style"><option>taller</option><option>editorial</option><option>terminal</option><option>brutal</option><option>dev</option></select></label>
   <label>Projecte <input id="p" value="quinapp" size="10"></label>
   <label>Ep. <input id="ep" value="01" size="3"></label>
   <label>Accent <input id="c" value="4d98e8" size="7"></label>
@@ -126,7 +157,7 @@ const q = new URLSearchParams(location.search);
 ['p', 'ep', 'c', 'style'].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
 if (q.get('full')) document.body.classList.add('full');
 // Text per estil: al taller s'escriu a mà, en minúscules; als altres, en majúscules.
-const TITLES = { taller: ['He fet', 'això!'], editorial: ['He fet', 'això.'] };
+const TITLES = { taller: ['He fet', 'això!'], dev: ['He fet', 'això!'], editorial: ['He fet', 'això.'] };
 function apply() {
   const s = $('stage'), style = $('style').value;
   s.className = 'stage ' + style;
@@ -135,7 +166,7 @@ function apply() {
   $('he').textContent = a; $('aixo').textContent = b;
   $('name').textContent = $('p').value.toLowerCase();
   $('tag').textContent = `EP. ${$('ep').value} · ${$('p').value.toUpperCase()}`;
-  document.querySelector('.scribble').style.display = style === 'taller' ? '' : 'none';
+  document.querySelector('.scribble').style.display = (style === 'taller' || style === 'dev') ? '' : 'none';
 }
 function replay() {
   apply();

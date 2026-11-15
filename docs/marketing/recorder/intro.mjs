@@ -11,9 +11,12 @@ const browser = await chromium.launch({ headless: true });
 const page = await (await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1080 / 405 })).newPage();
 const url = `http://127.0.0.1:8767/serie/intro-animatic.html?full=1&style=${style}&p=${encodeURIComponent(p)}&ep=${ep}&c=${c}`;
 await page.goto(url, { waitUntil: 'networkidle' });
+// Esperar a las fuentes web: si no, la grabación arranca antes y se corta el final.
+await page.evaluate(() => document.fonts.ready);
+await page.waitForTimeout(300);
 const file = path.join(OUT, `intro_${style}_${p}.mp4`);
 console.log(await record(page, file, async () => {
   await page.evaluate(() => document.getElementById('replay').click());
-  await page.waitForTimeout(2900);
+  await page.waitForTimeout(4300);
 }, { width: 1080, height: 1920, tail: 0.1 }));
 await browser.close();
