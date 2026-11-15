@@ -1,5 +1,5 @@
 // Planos de la demo de quinapp.ipaud.dev para el reel 01.
-// Uso: node scenes.mjs host | player | validate | screen | all
+// Uso: node scenes.mjs host | live | mark | validate | screen | all
 // Crea una partida real "Quina de Nadal" en la cuenta del organizador (la de la sesión guardada).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,18 +115,44 @@ async function liveScenes() {
   const cardCode = player.url().split('/card/')[1];
   save({ cardCode });
 
-  // S5 · Suenan canciones y el cartón se marca solo; canta línea y quina en cuanto puede.
-  // ponytail: grabado con la web antigua (auto-marcado). Desde feat/manual-marking el jugador toca cada casilla: hay que rehacer este paso con taps.
-  const claimBtn = (t) => player.getByRole('button', { name: new RegExp(`cantar ${t}`, 'i') });
-  console.log(await record(player, out('s5_marca_sol'), async () => {
-    for (const t of ['línia', 'quina']) {
-      for (let i = 0; i < 16 && !(await claimBtn(t).isEnabled().catch(() => false)); i++) {
-        await nextSong(host);
-        await page_wait(player, 1500);
-      }
-      await tap(player, claimBtn(t), { pause: 2200 });
+  console.log(await markByTaps(host, player));
+  await browser.close();
+  await hostCtx.close();
+}
+
+// S5 · Suena una canción y el jugador la toca en su cartón (nada se marca solo); canta línea en cuanto la tiene.
+async function markByTaps(host, player) {
+  const claimLine = player.getByRole('button', { name: /cantar línia/i });
+  const nowPlaying = async () => {
+    const m = (await host.locator('main').innerText()).match(/SONA ARA\s*\n+\s*(.+?)\s*\n/i);
+    return m ? m[1].trim() : '';
+  };
+  return record(player, out('s5_marca'), async () => {
+    await page_wait(player, 700);
+    for (let i = 0; i < 16 && !(await claimLine.isEnabled().catch(() => false)); i++) {
+      await nextSong(host);
+      await page_wait(host, 900);
+      const title = await nowPlaying();
+      const cell = player.locator('ol button', { hasText: title }).first();
+      if (title && (await cell.count())) await tap(player, cell, { pause: 900 });
+      else await page_wait(player, 700);   // no és al cartó: el jugador espera
     }
-  }, { tail: 1.5 }));
+    await tap(player, claimLine, { pause: 2400 });
+  }, { tail: 1.5 });
+}
+
+// Solo S5 sobre la partida ya creada: reinicia los sorteos y abre el cartón del jugador.
+async function markScene() {
+  const hostCtx = await openHost({ headless: true });
+  const host = await openConsole(hostCtx);
+  host.once('dialog', (d) => d.accept());   // "Tornar a començar" demana confirmació amb confirm()
+  await host.getByRole('button', { name: /tornar a començar/i }).click();
+  await page_wait(host, 1500);
+  const browser = await chromium.launch({ headless: true });
+  const player = await (await browser.newContext({ ...PHONE, locale: 'ca-ES' })).newPage();
+  await player.goto(`${SITE}/card/${load().cardCode}`, { waitUntil: 'networkidle' });
+  await player.waitForSelector('ol button[aria-pressed]', { timeout: 30000 });
+  console.log(await markByTaps(host, player));
   await browser.close();
   await hostCtx.close();
 }
@@ -161,6 +187,7 @@ function page_wait(page, ms) { return page.waitForTimeout(ms); }
 const which = process.argv[2];
 if (which === 'host' || which === 'all') await hostScenes();
 if (which === 'live' || which === 'all') await liveScenes();
+if (which === 'mark') await markScene();
 if (which === 'validate' || which === 'all') await validateScene();
 if (which === 'screen' || which === 'all') await screenScene();
 console.log('estado', load());
