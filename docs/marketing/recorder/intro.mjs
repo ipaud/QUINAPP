@@ -9,14 +9,17 @@ const [p = 'quinapp', ep = '01', c = '4d98e8', style = 'taller'] = process.argv.
 const browser = await chromium.launch({ headless: true });
 // 405×720 CSS a 2,667x = 1080×1920.
 const page = await (await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1080 / 405 })).newPage();
-const url = `http://127.0.0.1:8767/serie/intro-animatic.html?full=1&style=${style}&p=${encodeURIComponent(p)}&ep=${ep}&c=${c}`;
+// La versión CLI vive en su propio HTML (intro-cli.html); el resto, en intro-animatic.html.
+const file_html = style === 'cli' ? 'intro-cli.html' : 'intro-animatic.html';
+const url = `http://127.0.0.1:8767/serie/${file_html}?full=1&style=${style}&p=${encodeURIComponent(p)}&ep=${ep}&c=${c}`;
 await page.goto(url, { waitUntil: 'networkidle' });
 // Esperar a las fuentes web: si no, la grabación arranca antes y se corta el final.
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
 const file = path.join(OUT, `intro_${style}_${p}.mp4`);
 console.log(await record(page, file, async () => {
-  await page.evaluate(() => document.getElementById('replay').click());
-  await page.waitForTimeout(4300);
+  // La CLI devuelve su duración; las demás duran ~3 s de CSS.
+  const ms = await page.evaluate(() => (window.introPlay ? window.introPlay() : (document.getElementById('replay').click(), 3000)));
+  await page.waitForTimeout(ms + 400);
 }, { width: 1080, height: 1920, tail: 0.1 }));
 await browser.close();

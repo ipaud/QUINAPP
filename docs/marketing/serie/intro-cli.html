@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>He fet això! · Intro CLI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+ * Intro "HE FET AIXÒ!" en versió CLI: una sessió de terminal real que executa
+ * `he-fet-aixo`, imprimeix un banner ASCII i acaba amb `clear`.
+ * Paràmetres: ?p=projecte &ep=01 &c=accent (hex sense #) &full=1 (per gravar).
+ */
+:root{ --accent:#ffe234; --bg:#0c0c0c; --fg:#e8e8e3; --dim:#7d7d78; }
+*{box-sizing:border-box;margin:0}
+body{background:#2a2a2a;min-height:100vh;display:grid;place-items:center;gap:16px;padding:16px;font-family:"IBM Plex Mono",monospace;color:var(--fg)}
+.stage{position:relative;width:min(405px,92vw);aspect-ratio:9/16;background:var(--bg);overflow:hidden;border-radius:6px;box-shadow:0 20px 60px #0008}
+/* Barra de finestra */
+.bar{position:absolute;left:0;right:0;top:0;height:7.5%;display:flex;align-items:center;gap:1.6vw;padding:0 4vw;border-bottom:1px solid #222;background:#141414}
+.bar i{width:2.6vw;height:2.6vw;border-radius:50%;background:#3a3a3a}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{flex:1;text-align:center;font:600 2.9vw "IBM Plex Mono";color:var(--dim);margin-right:9vw}
+/* Sortida del terminal */
+.term{position:absolute;left:5vw;right:4vw;top:11%;bottom:4%;font:500 4.3vw/1.45 "IBM Plex Mono";white-space:pre-wrap;word-break:break-all;overflow:hidden}
+.prompt{color:var(--accent)}
+.dim{color:var(--dim)}
+.ok{color:var(--accent);font-weight:700}
+.banner{font:700 4.25vw/1 "IBM Plex Mono";color:var(--fg);margin:12vw 0 12vw;letter-spacing:-.02em;white-space:pre}
+.banner .a{color:var(--accent)}
+.cursor{display:inline-block;width:.6em;height:1.05em;background:var(--fg);vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* Línies d'escaneig i lleu brillantor de pantalla */
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 12vw #000a}
+.wipe{position:absolute;inset:0;background:var(--accent);transform:translateY(105%);transition:transform .32s cubic-bezier(.7,0,.3,1)}
+.wipe.on{transform:none}
+.shake{animation:shake .24s ease-out}
+@keyframes shake{20%{transform:translate(-1.6vw,1vw)}40%{transform:translate(1.4vw,-.8vw)}60%{transform:translate(-.8vw,.5vw)}80%{transform:translate(.4vw,-.2vw)}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}.shake{animation:none}}
+body.full{padding:0;background:#000;display:block}
+body.full .stage{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+body.full .controls{display:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font:500 13px "IBM Plex Mono"}
+button,input{font:inherit;padding:8px 12px;border-radius:4px;border:1px solid #555;background:#1b1b1b;color:#f5f5f2}
+button{cursor:pointer}button:hover{background:#333}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Animació d'entrada de la sèrie He fet això, versió terminal">
+  <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — ipaud.dev</span></div>
+  <div class="term" id="term"></div>
+  <div class="scan"></div><div class="glow"></div>
+  <div class="wipe" id="wipe"></div>
+</div>
+<div class="controls">
+  <button type="button" id="replay">▶ Tornar a reproduir</button>
+  <label>Projecte <input id="p" value="quinapp" size="10"></label>
+  <label>Ep. <input id="ep" value="01" size="3"></label>
+  <label>Accent <input id="c" value="ffe234" size="7"></label>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+['p', 'ep', 'c'].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
+if (q.get('full')) document.body.classList.add('full');
+
+// Lletres de 5×5 per al banner (█ = píxel). Ò = O amb accent greu a sobre.
+const FONT = {
+  H: ['█   █', '█   █', '█████', '█   █', '█   █'], E: ['█████', '█    ', '████ ', '█    ', '█████'],
+  F: ['█████', '█    ', '████ ', '█    ', '█    '], T: ['█████', '  █  ', '  █  ', '  █  ', '  █  '],
+  A: [' ███ ', '█   █', '█████', '█   █', '█   █'], I: ['█████', '  █  ', '  █  ', '  █  ', '█████'],
+  X: ['█   █', ' █ █ ', '  █  ', ' █ █ ', '█   █'], O: [' ███ ', '█   █', '█   █', '█   █', ' ███ '],
+  '!': ['  █  ', '  █  ', '  █  ', '     ', '  █  '], ' ': ['   ', '   ', '   ', '   ', '   '],
+};
+function banner(word, accentMark = false) {
+  const rows = ['', '', '', '', ''];
+  let top = '';
+  for (const ch of word) {
+    const base = ch === 'Ò' ? 'O' : ch;
+    const g = FONT[base];
+    g.forEach((r, i) => { rows[i] += r + ' '; });
+    top += (ch === 'Ò' ? '   ▀ ' : ' '.repeat(g[0].length)) + ' ';
+  }
+  return accentMark ? [top, ...rows] : rows;
+}
+
+let timers = [];
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function play() {
+  timers.forEach(clearTimeout); timers = [];
+  const p = $('p').value.toLowerCase(), ep = $('ep').value;
+  document.documentElement.style.setProperty('--accent', '#' + $('c').value.replace('#', ''));
+  const term = $('term'), stage = $('stage'), wipe = $('wipe');
+  wipe.classList.remove('on');
+  const PROMPT = '<span class="prompt">pau@ipaud</span> <span class="dim">~ %</span> ';
+  let lines = [PROMPT];
+  const render = (cursor = true) => { term.innerHTML = lines.join('\n') + (cursor ? '<span class="cursor"></span>' : ''); };
+  render();
+
+  // 1. Escriure l'ordre a mà.
+  const cmd = `he-fet-aixo --projecte ${p} --ep ${ep}`;
+  let t = 250;
+  for (let i = 1; i <= cmd.length; i++) {
+    at(t, () => { lines[0] = PROMPT + esc(cmd.slice(0, i)); render(); });
+    t += 24 + (i % 7 === 0 ? 40 : 0);
+  }
+  // 2. Enter → spinner → ✔ fet.
+  t += 120;
+  const spin = '⠋⠙⠹⠸⠼⠴⠦⠧';
+  for (let k = 0; k < 6; k++) at(t + k * 60, () => { lines[1] = `<span class="dim">${spin[k % spin.length]} compilant ${esc(p)}…</span>`; render(false); });
+  t += 380;
+  at(t, () => { lines[1] = `<span class="ok">✔ fet.</span>`; render(false); });
+  // 3. Banner ASCII, fila a fila.
+  t += 120;
+  const he = banner('HE FET'), aixo = banner('AIXÒ!', true);
+  const rows = [...he.map((r) => `<span>${r}</span>`), '', ...aixo.map((r) => `<span class="a">${r}</span>`)];
+  rows.forEach((r, i) => at(t + i * 28, () => {
+    lines[2] = `<div class="banner">${rows.slice(0, i + 1).join('\n')}</div>`;
+    render(false);
+    if (i === rows.length - 1) { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  }));
+  t += rows.length * 28 + 120;
+  // 4. Metadades com un fitxer de configuració.
+  const meta = [`<span class="dim">episodi:</span>  ${esc(ep)}`, `<span class="dim">projecte:</span> ${esc(p)}`, `<span class="dim">autor:</span>    ipaud.dev`];
+  meta.forEach((m, i) => at(t + i * 110, () => { lines[3 + i] = m; render(false); }));
+  t += meta.length * 110 + 80;
+  at(t, () => { lines[6] = ''; lines[7] = PROMPT; render(); });
+  // 5. `clear` → cortina de l'accent.
+  t += 380;
+  'clear'.split('').forEach((_, i) => at(t + i * 40, () => { lines[7] = PROMPT + 'clear'.slice(0, i + 1); render(); }));
+  t += 5 * 40 + 110;
+  at(t, () => wipe.classList.add('on'));
+  return t + 320;   // durada total (ms)
+}
+$('replay').addEventListener('click', play);
+['p', 'ep', 'c'].forEach((k) => $(k).addEventListener('change', play));
+window.introPlay = play;
+if (!q.get('full')) play();
+</script>
+</body>
+</html>
