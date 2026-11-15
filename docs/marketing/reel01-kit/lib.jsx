@@ -13,8 +13,8 @@ function hex(h) { STEP = 'hex'; return [parseInt(h.substr(1, 2), 16) / 255, pars
 // Marca QuinApp: groc = el que importa, vermell = adhesius i accions, verd = ha sonat / vàlid.
 var C = {
   paper: hex('#faf9f6'), ink: hex('#0d0d0d'), yellow: hex('#ffe234'), red: hex('#ff4b4b'),
-  green: hex('#00c896'), white: hex('#ffffff'), dot: hex('#e4e1d8'), muted: hex('#6b6b6b')
-};
+  green: hex('#2ec493'), white: hex('#ffffff'), dot: hex('#e4e1d8'), muted: hex('#767676'), spotify: hex('#3fc65a')
+};   // verd = --live i verd Spotify = --spotify de styles.css
 var FONT = 'SpaceGrotesk-Bold', FONT_M = 'SpaceGrotesk-Medium';
 var BORDER = 8, SHADOW = 14;   // vora de 3 px i ombra de 5 px de la web, a escala 1080
 var LEFT = ParagraphJustification.LEFT_JUSTIFY, CENTER = ParagraphJustification.CENTER_JUSTIFY;
@@ -109,8 +109,35 @@ function box(c, parent, cx, cy, w, h, col, opts) { STEP = 'box';
   }
   return attach(l, parent);
 }
+// Amplada estimada de Space Grotesk Bold (em per caràcter), amb un 6 % de marge. Serveix per ajustar
+// la mida i partir línies: cap text no pot sortir de la seva caixa ni del quadre.
+function cw(ch) {
+  if (ch === ' ') return 0.27;
+  if ("iljI.,:;'’!|·".indexOf(ch) >= 0) return 0.29;
+  if ('MWmw'.indexOf(ch) >= 0) return 0.84;
+  if ('frt-()'.indexOf(ch) >= 0) return 0.4;
+  if ((ch >= 'A' && ch <= 'Z') || 'ÀÈÉÍÒÓÚÇ#?'.indexOf(ch) >= 0) return 0.67;
+  if (ch >= '0' && ch <= '9') return 0.62;
+  return 0.57;
+}
+function lineW(str, size) { var w = 0; for (var i = 0; i < str.length; i++) w += cw(str.charAt(i)); return w * size * 1.06; }
+function textW(str, size) { STEP = 'textW'; var ls = str.split('\r'), m = 0; for (var i = 0; i < ls.length; i++) m = Math.max(m, lineW(ls[i], size)); return m; }
+function fitSize(str, size, maxW) { var w = textW(str, size); return w > maxW ? size * maxW / w : size; }
+// Parteix en línies que càpiguen a maxW (paraula a paraula). Torna l'array de línies.
+function wrap(str, size, maxW) { STEP = 'wrap';
+  var words = str.split(' '), lines = [], cur = '';
+  for (var i = 0; i < words.length; i++) {
+    var t = cur ? cur + ' ' + words[i] : words[i];
+    if (cur && lineW(t, size) > maxW) { lines.push(cur); cur = words[i]; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+// Com el fit() del PDF real: talla amb "…" si no hi cap.
+function clip(str, size, maxW) { if (lineW(str, size) <= maxW) return str; while (str.length > 1 && lineW(str + '…', size) > maxW) str = str.substr(0, str.length - 1); return str + '…'; }
 function text(c, parent, str, size, col, x, y, opts) { STEP = 'text';
   opts = opts || {};
+  if (opts.maxW) size = fitSize(str, size, opts.maxW);
   var l = c.layers.addText(str);
   var p = l.property('ADBE Text Properties').property('ADBE Text Document'), d = p.value;
   d.resetCharStyle();
@@ -123,23 +150,24 @@ function text(c, parent, str, size, col, x, y, opts) { STEP = 'text';
   if (parent) attach(l, parent);
   return l;
 }
-// Amplada aproximada de Space Grotesk Bold en majúscules.
-function textW(str, size) { STEP = 'textW'; return str.length * size * 0.7; }
-// Caixa amb text centrat: el bloc bàsic d'adhesius i títols.
+// Caixa amb text centrat: el bloc bàsic d'adhesius, botons i títols. Mai més ampla que maxW (per defecte, el quadre amb marge).
 function label(c, name, str, size, cx, cy, col, txtCol, opts) { STEP = 'label';
   opts = opts || {};
   var g = el(c, name, cx, cy);
-  var pad = opts.pad || size * 0.55;
+  var pad = opts.pad || size * 0.55, maxW = opts.maxW || W - 160;
+  if (opts.w) maxW = Math.min(maxW, opts.w);
+  size = fitSize(str, size, maxW - pad * 2);
   var w = opts.w || textW(str, size) + pad * 2, h = opts.h || size * 1.55;
   box(c, g, cx, cy, w, h, col, opts);
-  text(c, g, str, size, txtCol || C.ink, cx, cy + size * 0.36, opts);
+  text(c, g, str, size, txtCol || C.ink, cx, cy + size * 0.36, { font: opts.font, tracking: opts.tracking });
   if (opts.rot) tr(g, 'ADBE Rotate Z').setValue(opts.rot);
   g.w = w; g.h = h;
   return g;
 }
 // Subtítol de 1–3 paraules: caixa negra amb ombra groga, a baix.
 function caption(c, str, t, dur) { STEP = 'caption';
-  var g = label(c, 'Subtitol', str.toUpperCase(), 54, W / 2, 1650, C.ink, C.white, { shadowCol: C.yellow, border: C.ink });
+  var g = label(c, 'Subtitol', str.toUpperCase(), 54, W / 2, 1650, C.ink, C.white, { shadowCol: C.yellow, border: C.ink, maxW: 960 });
+  g.parent = null;   // fora de CAM: ni les sacsejades ni els zooms no el mouen
   visible(g, t, dur === undefined ? undefined : t + dur);
   pop(g, t, 100);
   return g;
@@ -198,7 +226,7 @@ function shake(c, t, amp) { STEP = 'shake';
 function typing(l, str, t, cps, cursor) { STEP = 'typing';
   var frames = [];
   for (var i = 0; i <= str.length; i++) frames.push(str.substr(0, i) + (cursor ? '|' : ''));
-  var lit = '[' + frames.map(function (s) { return '"' + s.replace(/"/g, '\\"') + '"'; }).join(',') + ']';
+  var lit = '[' + frames.map(function (s) { return '"' + s.replace(/"/g, '\\"').replace(/\r/g, '\\r') + '"'; }).join(',') + ']';
   l.property('ADBE Text Properties').property('ADBE Text Document').expression =
     'var x = (time - ' + t.toFixed(3) + ') * ' + cps.toFixed(3) + '; x = x < 0 ? 0 : x - x % 1; x = x > ' + str.length + ' ? ' + str.length + ' : x; ' + lit + '[x]';
 }
@@ -237,22 +265,57 @@ function noteShape(c, parent, cx, cy, s, col) { STEP = 'noteShape';
   return parent ? attach(l, parent) : l;
 }
 
-// Retícula de QR de mentida (determinista), dins d'un quadrat de costat s.
-function qr(c, parent, cx, cy, s, seed) { STEP = 'qr';
-  var l = shapeLayer(c, 'QR'), n = 13, cell = s / n, r = rng(seed || 3);
+// QR real (QR_HOME, de qr-data.jsx) dins d'un quadrat de costat s. Els mòduls seguits d'una fila van en un sol rectangle.
+function qr(c, parent, cx, cy, s) { STEP = 'qr';
+  var l = shapeLayer(c, 'QR'), n = QR_HOME.length, cell = s / n;
   var v = group(l);   // els mòduls primer: el primer grup es pinta a sobre
-  function on(i, j) {
-    var f = function (a, b) { return a >= 0 && a < 7 && b >= 0 && b < 7; };
-    var fp = [[0, 0], [0, n - 7], [n - 7, 0]];
-    for (var k = 0; k < 3; k++) {
-      var a = i - fp[k][0], b = j - fp[k][1];
-      if (f(a, b)) return a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5);
+  for (var i = 0; i < n; i++) {
+    var row = QR_HOME[i], j = 0;
+    while (j < n) {
+      if (row.charAt(j) !== '1') { j++; continue; }
+      var k = j; while (k < n && row.charAt(k) === '1') k++;
+      rect(v, [(k - j) * cell + 0.6, cell + 0.6], [cx - s / 2 + (j + k) / 2 * cell, cy - s / 2 + (i + 0.5) * cell]);
+      j = k;
     }
-    return r() > 0.45;
   }
-  for (var i = 0; i < n; i++) for (var j = 0; j < n; j++)
-    if (on(i, j)) rect(v, [cell, cell], [cx - s / 2 + (j + 0.5) * cell, cy - s / 2 + (i + 0.5) * cell]);
   fill(v, C.ink);
-  var bg = group(l); rect(bg, [s + cell * 2, s + cell * 2], [cx, cy]); fill(bg, C.white);
+  var bg = group(l); rect(bg, [s + cell * 4, s + cell * 4], [cx, cy]); fill(bg, C.white);
   return attach(l, parent);
+}
+
+// Símbol Q-nota de la marca (geometria de src/lib/brand.ts, graella 64×64), centrat a (cx, cy) amb costat s.
+function symbol(c, parent, cx, cy, s, noShadow) { STEP = 'symbol';
+  var k = s / 64, x0 = cx - s / 2, y0 = cy - s / 2;
+  function P(pts) { var o = []; for (var i = 0; i < pts.length; i += 2) o.push([x0 + pts[i] * k, y0 + pts[i + 1] * k]); return o; }
+  function oval(ex, ey) {   // corxera: el·lipse 4.9 × 3.6 girada −20°
+    var o = [], a = -20 * Math.PI / 180;
+    for (var i = 0; i < 20; i++) { var t = i / 20 * Math.PI * 2, px = 4.9 * Math.cos(t), py = 3.6 * Math.sin(t);
+      o.push([x0 + (ex + px * Math.cos(a) - py * Math.sin(a)) * k, y0 + (ey + px * Math.sin(a) + py * Math.cos(a)) * k]); }
+    return o;
+  }
+  var l = shapeLayer(c, 'Simbol QuinApp');
+  var note = group(l);   // de dalt a baix: nota, cara, contorn, ombra
+  path(note, P([21.07, 15.6, 39.67, 12.9, 39.67, 30.1, 36.47, 30.1, 36.47, 16.97, 24.28, 18.74, 24.28, 32.3, 21.07, 32.3]), true);
+  fill(note, C.ink);
+  var o1 = group(l); path(o1, oval(18.875, 33.6), true); fill(o1, C.ink);
+  var o2 = group(l); path(o2, oval(33.375, 31.0), true); fill(o2, C.ink);
+  var face = group(l); path(face, P([9.68, 7.7, 45.67, 7.7, 45.67, 44.06, 48.67, 47.05, 45.08, 50.64, 38.13, 43.7, 9.68, 43.7]), true); fill(face, C.yellow);
+  var out = group(l); path(out, P([5.68, 3.7, 49.67, 3.7, 49.67, 42.4, 54.33, 47.05, 45.08, 56.3, 36.47, 47.7, 5.68, 47.7]), true); fill(out, C.ink);
+  if (!noShadow) { var sh = group(l); path(sh, P([9.68, 7.7, 53.67, 7.7, 53.67, 46.4, 58.33, 51.05, 49.08, 60.3, 40.47, 51.7, 9.68, 51.7]), true); fill(sh, C.ink); }
+  return parent ? attach(l, parent) : l;
+}
+
+// Text que canvia en instants donats (comptadors de la UI): ternaris, sense crides.
+function steps(l, times, strs) { STEP = 'steps';
+  var e = '"' + strs[strs.length - 1].replace(/"/g, '\\"') + '"';
+  for (var i = times.length - 1; i >= 0; i--) e = 'time < ' + times[i].toFixed(3) + ' ? "' + strs[i].replace(/"/g, '\\"') + '" : ' + e;
+  l.property('ADBE Text Properties').property('ADBE Text Document').expression = e;
+}
+// Mostra un grup (null) només a [a, b) movent-lo fora de quadre: amaga també els nulls fills, cosa que l'opacitat no fa.
+function win(g, a, b) { STEP = 'win';
+  var p = tr(g, 'ADBE Position'), v = p.value, off = add(v, [6000, 0]), ts = [], vs = [];
+  if (a > 0) { ts.push(0); vs.push(off); }
+  ts.push(a); vs.push(v);
+  if (b !== undefined) { ts.push(b); vs.push(off); }
+  if (ts.length > 1) { p.setValuesAtTimes(ts, vs); hold(p); }
 }
