@@ -15,7 +15,7 @@ Llengua: català. Frases curtes; pausa on hi ha `…`. Exagera les preguntes i l
 | 05 | Spotify · escriu-les · CSV/Excel | **Poses la música que vulguis: connectes Spotify, l'escrius a mà… o puges un CSV, que ja sabem que ets de fer Excels.** |
 | 06 | Pantalla partida: PAPER \| MÒBIL | **I ara ve el millor: tu tries com jugar.** |
 | 07 | Costat PAPER: impressora, cartons amb QR, retolador | **En paper, com sempre: imprimeixes els cartons, cadascun amb el seu QR… i a marcar amb boli, com tota la vida.** |
-| 08 | Costat MÒBIL: PIN, cartó al mòbil que es marca tocant-lo | **O en digital, sense imprimir res: cada jugador entra amb un PIN, sense compte… i cadascú marca el cartó al mòbil amb el dit. Tu només has de cantar.** |
+| 08 | Costat MÒBIL: PIN, cartó al mòbil que es marca tocant-lo | **O en digital, sense imprimir res: cada jugador entra amb un PIN, sense compte… i cadascú marca el seu cartó amb el dit. Si t'equivoques… t'has equivocat, com en paper. Tu només has de cantar.** |
 | 09 | Paper i mòbil alhora: LÍNIA! QUINA! | **Línia! …Quina!** |
 | 10 | Escàner QR validant un cartó de paper | **I si algú s'hi fa el llest, escanneges el QR del cartó i ho saps a l'instant.** |
 | 11 | Adhesius: dinar de Nadal, casal, feina, bar | **Al dinar de Nadal, al casal, a la feina, al bar… on vulguis.** |
