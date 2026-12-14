@@ -8,6 +8,12 @@ import ExcelJS from 'exceljs';
 import QRCode from 'qrcode';
 import { migrate, dbPath } from './data/db.mjs';
 import { buildCardsPdf } from './lib/pdf-cards.mjs';
+
+// Punk model: title and number come from the print panel; trimmed here, sanitised in pdf-punk.
+function punkOptions(src = {}) {
+  if (src.preset !== 'punk') return {};
+  return { preset: 'punk', title: String(src.title ?? '').slice(0, 40), label: String(src.label ?? '').slice(0, 8) };
+}
 import { normalizeSongKey } from './lib/songs.mjs';
 import { countCompletedLines } from '../../../packages/core/src/index.mjs';
 import { decodeAndVerifyQrQuery } from './lib/qr.mjs';
@@ -1448,6 +1454,7 @@ const requestHandler = async (req, res) => {
           showMeta: true,
           highContrast: true,
           baseUrl: requestBaseUrl(req),
+          ...punkOptions(Object.fromEntries(url.searchParams)),
         });
         sendBinary(res, 200, 'application/pdf', pdfBytes, `quinapp-${pin}-card-${card.number}.pdf`);
         return;
@@ -1472,13 +1479,13 @@ const requestHandler = async (req, res) => {
         const format = body.format === 'a5' ? 'a5' : 'a4-2up';
         const showMeta = body.showMeta !== false;
         const highContrast = Boolean(body.highContrast);
-        const preset = String(body.preset || 'evento');
         const pdfBytes = await buildCardsPdf(session, cards, {
           format,
-          preset,
+          preset: String(body.preset || 'evento'),
           showMeta,
           highContrast,
           baseUrl: requestBaseUrl(req),
+          ...punkOptions(body),
         });
         sendBinary(res, 200, 'application/pdf', pdfBytes, `quinapp-${pin}-${format}.pdf`);
         return;

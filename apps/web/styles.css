@@ -231,7 +231,7 @@ button, input, select, textarea { font: inherit; }
 
 .tab-panel        { display: block; }
 .tab-panel.hidden { display: none; }
-.hidden { display: none !important; }
+.hidden, [hidden] { display: none !important; }
 
 .two-col {
   display: grid;

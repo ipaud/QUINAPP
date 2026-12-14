@@ -7,6 +7,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { toPdfSafeText } from './songs.mjs';
 import { buildCardQrQuery } from './qr.mjs';
 import { BRAND_COLORS, SYMBOL_PATHS, SYMBOL_VARIANTS, SYMBOL_VIEWBOX } from './brand.mjs';
+import { drawPunkCard, loadPunkKit } from './pdf-punk.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -226,51 +227,38 @@ async function drawCardInRectAsync(pdfDoc, page, session, card, rect, options = 
 
 export async function buildCardsPdf(session, cards, options = {}) {
   const pdfDoc = await PDFDocument.create();
-  const typography = await loadPdfTypography(pdfDoc);
   const format = options.format === 'a5' ? 'a5' : 'a4-2up';
   const preset = options.preset || 'evento';
   const showMeta = options.showMeta !== false;
   const highContrast = Boolean(options.highContrast);
   const baseUrl = options.baseUrl || 'http://127.0.0.1:3000';
 
+  let drawOne;
+  if (preset === 'punk') {
+    pdfDoc.registerFontkit(createRequire(import.meta.url)('@pdf-lib/fontkit'));
+    const kit = await loadPunkKit(pdfDoc);
+    drawOne = async (page, card, rect) => drawPunkCard(page, kit, session, card, rect, { title: options.title, label: options.label });
+  } else {
+    const typography = await loadPdfTypography(pdfDoc);
+    drawOne = (page, card, rect) => drawCardInRectAsync(pdfDoc, page, session, card, rect, {
+      showMeta, highContrast, qrUrl: buildCardQrQuery(baseUrl, session, card), typography, preset,
+    });
+  }
+
   if (format === 'a5') {
     const page = pdfDoc.addPage([595, 420]);
-    const qrUrl = buildCardQrQuery(baseUrl, session, cards[0]);
-    await drawCardInRectAsync(
-      pdfDoc,
-      page,
-      session,
-      cards[0],
-      { x: 14, y: 12, w: page.getWidth() - 28, h: page.getHeight() - 24 },
-      { showMeta, highContrast, qrUrl, typography, preset }
-    );
+    await drawOne(page, cards[0], { x: 14, y: 12, w: page.getWidth() - 28, h: page.getHeight() - 24 });
   } else {
     const pageW = 595;
     const pageH = 842;
     const margin = 16;
     const gap = 12;
+    const slotH = (pageH - margin * 2 - gap) / 2;
     for (let i = 0; i < cards.length; i += 2) {
       const page = pdfDoc.addPage([pageW, pageH]);
-      const slotH = (pageH - margin * 2 - gap) / 2;
-      const qrUrlTop = buildCardQrQuery(baseUrl, session, cards[i]);
-      await drawCardInRectAsync(
-        pdfDoc,
-        page,
-        session,
-        cards[i],
-        { x: margin, y: margin + slotH + gap, w: pageW - margin * 2, h: slotH },
-        { showMeta, highContrast, qrUrl: qrUrlTop, typography, preset }
-      );
+      await drawOne(page, cards[i], { x: margin, y: margin + slotH + gap, w: pageW - margin * 2, h: slotH });
       if (cards[i + 1]) {
-        const qrUrlBottom = buildCardQrQuery(baseUrl, session, cards[i + 1]);
-        await drawCardInRectAsync(
-          pdfDoc,
-          page,
-          session,
-          cards[i + 1],
-          { x: margin, y: margin, w: pageW - margin * 2, h: slotH },
-          { showMeta, highContrast, qrUrl: qrUrlBottom, typography, preset }
-        );
+        await drawOne(page, cards[i + 1], { x: margin, y: margin, w: pageW - margin * 2, h: slotH });
       }
     }
   }

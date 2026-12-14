@@ -127,6 +127,21 @@
       <h2>Genera els cartons</h2>
       <label for="wizCount">Quants cartons vols?</label>
       <input id="wizCount" type="number" min="1" max="200" value="20" />
+      <label for="wizModel">Model del cartó</label>
+      <select id="wizModel">
+        <option value="evento">Clàssic (amb QR)</option>
+        <option value="punk">Punk · B/N per a cartolina</option>
+      </select>
+      <div id="wizPunkFields" class="row-2" hidden>
+        <div>
+          <label for="wizPunkTitle">Títol</label>
+          <input id="wizPunkTitle" type="text" maxlength="40" value="KINA MUSIKAL 2026" />
+        </div>
+        <div>
+          <label for="wizPunkLabel">Número</label>
+          <input id="wizPunkLabel" type="text" maxlength="8" value="01" />
+        </div>
+      </div>
       <button id="wizGenerate" class="btn btn-primary big-btn full">Generar cartons i PDF</button>
       <div id="wizGenResult" class="wiz-result" hidden>
         <p class="wiz-pin">PIN de la partida: <strong id="wizPin">—</strong></p>
@@ -423,9 +438,20 @@
             <option value="evento">Esdeveniment</option>
             <option value="imprenta">Impremta</option>
             <option value="ahorro">Estalvi tinta</option>
+            <option value="punk">Punk · B/N per a cartolina</option>
           </select>
         </div>
-        <div class="row-2 checks">
+        <div id="pdfPunkFields" class="row-2" hidden>
+          <div>
+            <label for="pdfPunkTitle">Títol</label>
+            <input id="pdfPunkTitle" type="text" maxlength="40" value="KINA MUSIKAL 2026" />
+          </div>
+          <div>
+            <label for="pdfPunkLabel">Número</label>
+            <input id="pdfPunkLabel" type="text" maxlength="8" value="01" />
+          </div>
+        </div>
+        <div id="pdfClassicChecks" class="row-2 checks">
           <label><input id="pdfShowMeta" type="checkbox" checked /> Mostrar meta</label>
           <label><input id="pdfHighContrast" type="checkbox" /> Alt contrast</label>
         </div>

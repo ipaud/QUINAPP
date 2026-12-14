@@ -70,7 +70,7 @@ Instal·ladors a la **[darrera Release](https://github.com/ipaud/QUINAPP/release
 - <img src="docs/readme-icons/dices.svg" width="16" alt=""> **Sorteig determinista i reproduïble** — basat en *seed*; mateixa seed → mateix ordre.
 - <img src="docs/readme-icons/radio-tower.svg" width="16" alt=""> **Temps real (SSE)** — locutor, pantalla de joc i pàgines de jugador sincronitzats a l'instant.
 - <img src="docs/readme-icons/grid-3x3.svg" width="16" alt=""> **Generació de cartons** sense duplicats, mida configurable (files × columnes), PIN automàtic.
-- <img src="docs/readme-icons/file-text.svg" width="16" alt=""> **PDF Pro** — A4 (2 per pàgina) o A5, predefinits (esdeveniment / impremta / estalvi tinta),
+- <img src="docs/readme-icons/file-text.svg" width="16" alt=""> **PDF Pro** — A4 (2 per pàgina) o A5, predefinits (esdeveniment / impremta / estalvi tinta / punk B/N per a cartolina, amb títol i número de kina),
   cada cartó amb **QR signat (HMAC SHA-256)**.
 - <img src="docs/readme-icons/smartphone.svg" width="16" alt=""> **Validació des del mòbil** — escàner per lots (`/validate-batch`) amb so/vibració, fallback de
   **foto** i descodificació **jsQR servida local** (immune a adblockers).

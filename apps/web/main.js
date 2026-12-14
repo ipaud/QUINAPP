@@ -161,6 +161,10 @@ const els = {
   pdfPreset:     document.querySelector('#pdfPreset'),
   pdfShowMeta:   document.querySelector('#pdfShowMeta'),
   pdfHighContrast: document.querySelector('#pdfHighContrast'),
+  pdfPunkFields: document.querySelector('#pdfPunkFields'),
+  pdfPunkTitle:  document.querySelector('#pdfPunkTitle'),
+  pdfPunkLabel:  document.querySelector('#pdfPunkLabel'),
+  pdfClassicChecks: document.querySelector('#pdfClassicChecks'),
   previewPdf:    document.querySelector('#previewPdf'),
   pdfPreviewWrap: document.querySelector('#pdfPreviewWrap'),
   pdfPreviewFrame: document.querySelector('#pdfPreviewFrame'),
@@ -448,7 +452,10 @@ async function serverQr(path) {
   return data;
 }
 
+// Punk cards have no QR or meta: swap the checkboxes for the title/number fields.
 function applyPdfPreset(preset) {
+  if (els.pdfPunkFields) els.pdfPunkFields.hidden = preset !== 'punk';
+  if (els.pdfClassicChecks) els.pdfClassicChecks.hidden = preset === 'punk';
   if (!els.pdfShowMeta || !els.pdfHighContrast) return;
   if (preset === 'imprenta') {
     els.pdfShowMeta.checked = true;
@@ -1962,6 +1969,8 @@ els.downloadPdf?.addEventListener('click', async () => {
       preset: els.pdfPreset?.value || 'evento',
       showMeta: Boolean(els.pdfShowMeta?.checked),
       highContrast: Boolean(els.pdfHighContrast?.checked),
+      title: els.pdfPunkTitle?.value || '',
+      label: els.pdfPunkLabel?.value || '',
       cardIds: scope === 'current' && card ? [card.id] : null,
     };
     const blob = await withBusy(els.downloadPdf, 'Generant PDF…',
@@ -1981,7 +1990,12 @@ els.previewPdf?.addEventListener('click', async () => {
     const card = activeCard();
     if (!state.session || !card) throw new Error('Primer crea una sessió i genera cartons');
     const blob = await withBusy(els.previewPdf, 'Generant…', async () => {
-      const res = await fetch(`/api/sessions/${encodeURIComponent(state.session.pin)}/cards/${encodeURIComponent(card.id)}/pdf`);
+      const q = new URLSearchParams({
+        preset: els.pdfPreset?.value || 'evento',
+        title: els.pdfPunkTitle?.value || '',
+        label: els.pdfPunkLabel?.value || '',
+      });
+      const res = await fetch(`/api/sessions/${encodeURIComponent(state.session.pin)}/cards/${encodeURIComponent(card.id)}/pdf?${q}`);
       if (!res.ok) throw new Error('No es pot generar la previsualitzacio PDF');
       return res.blob();
     });
@@ -2170,6 +2184,10 @@ document.addEventListener('keydown', (event) => {
     genResult: document.getElementById('wizGenResult'),
     pinOut: document.getElementById('wizPin'),
     downloadPdf: document.getElementById('wizDownloadPdf'),
+    model: document.getElementById('wizModel'),
+    punkFields: document.getElementById('wizPunkFields'),
+    punkTitle: document.getElementById('wizPunkTitle'),
+    punkLabel: document.getElementById('wizPunkLabel'),
     next4: document.getElementById('wizNext4'),
     drawNext: document.getElementById('wizDrawNext'),
     nowArtist: document.getElementById('wizNowArtist'),
@@ -2388,7 +2406,11 @@ document.addEventListener('keydown', (event) => {
   async function downloadWizPdf() {
     if (!wstate.pin) return;
     const blob = await apiBinary(`/api/sessions/${encodeURIComponent(wstate.pin)}/pdf-pro`, {
-      method: 'POST', body: { format: 'a4-2up', preset: 'evento', showMeta: true, highContrast: false, cardIds: null },
+      method: 'POST',
+      body: {
+        format: 'a4-2up', preset: W.model?.value || 'evento', showMeta: true, highContrast: false, cardIds: null,
+        title: W.punkTitle?.value || '', label: W.punkLabel?.value || '',
+      },
     });
     downloadBlob(blob, `quinapp-${wstate.pin}-cartons.pdf`);
   }
@@ -2416,6 +2438,9 @@ document.addEventListener('keydown', (event) => {
     if (wstate.pin && !confirm(`Ja hi ha una partida (PIN ${wstate.pin}). Generar-ne una de nova? Els cartons que ja has imprès deixaran de servir.`)) return;
     try { await withBusy(W.generate, 'Generant…', doGenerate); }
     catch (e) { showToast(e.message, 'error'); }
+  });
+  W.model?.addEventListener('change', () => {
+    if (W.punkFields) W.punkFields.hidden = W.model.value !== 'punk';
   });
   W.downloadPdf?.addEventListener('click', async () => {
     try { await withBusy(W.downloadPdf, 'Descarregant…', downloadWizPdf); }
