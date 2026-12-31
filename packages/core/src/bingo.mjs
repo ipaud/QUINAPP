@@ -42,7 +42,10 @@ export function parseSongsFromText(text) {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const parts = line.split(/\s*[—-]\s*|\s+-\s+/);
+      // Prefer a spaced separator so "Jay-Z - Song" and "Jean-Luc" keep their hyphens.
+      // A second one starts a version note ("- Remastered 2011"), left out of the card.
+      const spaced = line.split(/\s+[—–-]\s+/);
+      const parts = spaced.length > 1 ? spaced : line.split(/\s*[—–-]\s*/);
       return {
         artist: parts[0] || "(sense artista)",
         title: parts[1] || "(sense títol)",
