@@ -40,10 +40,11 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const WEB_ROOT = path.resolve(__dirname, '../../web');
+const ASSETS_ROOT = path.resolve(__dirname, '../assets'); // /fonts/* only
 
 migrate();
 
-// QUINAPP's own Spotify app, shipped with every install so hosts only press
+// QuinApp's own Spotify app, shipped with every install so hosts only press
 // "Connectar" and log in with their account (Premium for in-app playback).
 // A PKCE Client ID is public by design: it grants no access on its own.
 // SPOTIFY_CLIENT_ID overrides it for self-hosted builds.
@@ -105,8 +106,8 @@ function cspHeader(nonce) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' ${CDN_SCRIPTS}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: https:",
     "media-src 'self' https://*.scdn.co https://*.spotify.com",
     "connect-src 'self' https://*.spotify.com wss://*.spotify.com https://*.scdn.co https://www.googleapis.com",
@@ -141,6 +142,17 @@ function jsStringLiteral(value) {
   return jsonForScript(String(value ?? ''));
 }
 
+// Shared by every phone page. Fonts and styles come from this server: a hall may have no internet.
+const pageHead = (title) => `<meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#ffe234" />
+  <title>${htmlEscape(title)} · QuinApp</title>
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/brand/brand.css" />`;
+
+const appBar = (label = '') => `<header class="appbar"><img src="/brand/logo.svg" width="77" height="36" alt="QuinApp" />${label && `<span>${label}</span>`}</header>`;
+
 function sendHtml(res, html, nonce) {
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
@@ -158,21 +170,12 @@ function sendPlayerError(res, status, title, message) {
   res.end(`<!doctype html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${htmlEscape(title)} · QUINAPP</title>
-  <link rel="icon" href="/brand/quinapp-symbol.svg" type="image/svg+xml" />
-  <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#faf9f6;color:#0d0d0d;font-family:"Space Grotesk",Inter,Arial,sans-serif}
-    main{max-width:420px;background:#fff;border:3px solid #0d0d0d;box-shadow:5px 5px 0 #0d0d0d;padding:24px}
-    img{display:block;margin-bottom:16px}
-    h1{margin:0 0 8px;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
-    p{margin:0;color:#6b6b6b;line-height:1.5}
-  </style>
+  ${pageHead(title)}
+  <style>main{max-width:480px;margin:24px auto;width:calc(100% - 32px)}h1{margin-bottom:8px}</style>
 </head>
 <body>
-  <main>
-    <img src="/brand/quinapp-symbol.svg" width="48" height="48" alt="" />
+  ${appBar()}
+  <main class="panel">
     <h1>${htmlEscape(title)}</h1>
     <p>${htmlEscape(message)}</p>
   </main>
@@ -473,55 +476,38 @@ function renderValidateCardHtml(nonce) {
   return `<!doctype html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Validar Cartó · QUINAPP</title>
-  <link rel="icon" href="/brand/quinapp-symbol.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  ${pageHead('Validar cartó')}
   <style>
-    :root{--bg:#faf9f6;--panel:#fff;--ink:#0d0d0d;--muted:#6b6b6b;--brand:#ff4b4b;--accent:#ffe234;--live:#00c896;--border:3px solid #0d0d0d;--shadow:5px 5px 0 #0d0d0d}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:"Space Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:24px 16px;min-height:100vh}
-    .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-    .logo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
-    .logo span{color:var(--ink)}
-    .card{background:var(--panel);border:var(--border);box-shadow:var(--shadow);padding:24px}
-    h1{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
-    .badge{display:inline-block;padding:6px 16px;font-size:28px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:var(--border);margin-bottom:14px}
+    .wrap{max-width:560px;margin:0 auto;padding:24px 16px}
+    .badge{padding:20px 16px;border:var(--border);border-bottom:0;font-size:56px;text-align:center}
     .badge.valid{background:var(--accent)}
     .badge.line{background:var(--live)}
-    .badge.invalid{background:var(--brand);color:var(--ink)}
-    .play-link{display:block;text-align:center;margin-top:16px;padding:14px;background:var(--brand);color:var(--ink);border:var(--border);box-shadow:var(--shadow);font-weight:800;text-decoration:none;text-transform:uppercase;letter-spacing:.06em}
-    .play-link:active{transform:translate(3px,3px);box-shadow:none}
-    .badge.loading{background:var(--bg)}
-    .progress{font-size:20px;font-weight:800;margin-bottom:8px}
-    .meta{font-size:13px;color:var(--muted);margin-top:4px}
-    .missing{margin-top:18px;border-top:var(--border);padding-top:14px}
-    .missing h2{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-    ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
-    li{font-size:14px}
-    .refresh{font-size:12px;color:var(--muted);text-align:right}
+    .badge.invalid{background:var(--brand)}
+    .badge.loading{background:var(--panel)}
+    .progress{font-size:20px;font-weight:700}
+    .meta{margin-top:4px}
+    .missing{margin-top:20px;border-top:var(--border);padding-top:16px}
+    .missing h2{font-size:20px;margin-bottom:8px}
+    ul{list-style:none}
+    li{padding:4px 0}
+    .btn{width:100%;margin-top:20px}
+    .refresh{margin-top:12px;font-size:14px;color:var(--muted)}
   </style>
 </head>
 <body>
+  ${appBar('Validar cartó')}
   <main class="wrap">
-    <div class="logo"><img src="/brand/quinapp-symbol.svg" width="28" height="28" alt="" /> <span>QUINAPP</span> · Validació cartó</div>
-    <section class="card">
-      <h1>Estat del cartó</h1>
-      <div id="badge" class="badge loading" role="status" aria-live="polite">CARREGANT</div>
-      <div class="progress" id="progress"></div>
-      <p class="meta" id="metaPin"></p>
+    <h1 id="badge" class="badge loading" role="status" aria-live="polite">Mirant…</h1>
+    <section class="panel">
+      <p class="progress" id="progress"></p>
       <p class="meta" id="metaCard"></p>
       <div class="missing" id="missingWrap" hidden>
-        <h2>Cançons que falten</h2>
+        <h2>Encara han de sonar</h2>
         <ul id="missingList"></ul>
       </div>
-      <a id="playLink" class="play-link" hidden>Jugar amb el mòbil</a>
+      <a id="playLink" class="btn btn-primary big-btn" hidden>Jugar amb el mòbil</a>
     </section>
-    <div class="refresh" id="metaChecked"></div>
+    <p class="refresh" id="metaChecked"></p>
   </main>
   <script nonce="${nonce}">
     const params = new URLSearchParams(location.search);
@@ -529,7 +515,6 @@ function renderValidateCardHtml(nonce) {
     const s = params.get('s');
     const badgeEl = document.getElementById('badge');
     const progressEl = document.getElementById('progress');
-    const pinEl = document.getElementById('metaPin');
     const cardEl = document.getElementById('metaCard');
     const checkedEl = document.getElementById('metaChecked');
     const missingWrap = document.getElementById('missingWrap');
@@ -539,26 +524,25 @@ function renderValidateCardHtml(nonce) {
         const res = await fetch('/api/validate-card?d='+encodeURIComponent(d||'')+'&s='+encodeURIComponent(s||''));
         const data = await res.json();
         if(!res.ok) throw new Error(data.error || 'No es pot validar');
-        const verdict = data.valid ? ['QUINA!', 'valid'] : data.lines > 0 ? ['LÍNIA!', 'line'] : ['ENCARA NO', 'invalid'];
+        const verdict = data.valid ? ['Quina!', 'valid'] : data.lines > 0 ? ['Línia!', 'line'] : ['Encara no', 'invalid'];
         badgeEl.textContent = verdict[0];
         badgeEl.className = 'badge ' + verdict[1];
         const playLink = document.getElementById('playLink');
         playLink.href = '/play-card?pin=' + encodeURIComponent(data.pin) + '&card=' + encodeURIComponent(data.cardId);
         playLink.hidden = false;
-        progressEl.textContent = data.matched + ' / ' + data.total + ' cançons sonades';
-        pinEl.textContent = 'PIN: ' + data.pin;
-        cardEl.textContent = 'Cartó #' + data.cardNumber;
+        progressEl.textContent = 'Han sonat ' + data.matched + ' de ' + data.total + ' cançons del cartó.';
+        cardEl.textContent = 'Cartó ' + data.cardNumber + ' · PIN ' + data.pin;
         checkedEl.textContent = 'Actualitzat: ' + new Date(data.checkedAt).toLocaleTimeString();
         missingList.innerHTML = '';
         const missing = data.missingSample || [];
         if(!data.valid && missing.length){
           missingWrap.hidden = false;
-          missing.forEach((song)=>{const li=document.createElement('li');li.textContent=song.artist+' — '+song.title;missingList.appendChild(li);});
+          missing.forEach((song)=>{const li=document.createElement('li');const b=document.createElement('strong');b.textContent=song.title;li.append(b,' · '+song.artist);missingList.appendChild(li);});
         } else {
           missingWrap.hidden = true;
         }
       }catch(err){
-        badgeEl.textContent = 'ERROR';
+        badgeEl.textContent = 'No es pot validar';
         badgeEl.className = 'badge invalid';
         progressEl.textContent = err.message;
       }
@@ -574,95 +558,70 @@ function renderValidateBatchHtml(nonce) {
   return `<!doctype html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Escaneig per lots · QUINAPP</title>
-  <link rel="icon" href="/brand/quinapp-symbol.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-  <meta name="theme-color" content="#ffe234" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  ${pageHead('Escàner de cartons')}
   <style>
-    :root{--bg:#faf9f6;--panel:#fff;--ink:#0d0d0d;--muted:#6b6b6b;--brand:#ff4b4b;--accent:#ffe234;--live:#00c896;--border:3px solid #0d0d0d;--shadow:5px 5px 0 #0d0d0d;--shadow-sm:3px 3px 0 #0d0d0d}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
-    .appbar{background:var(--accent);border-bottom:var(--border);padding:12px 16px;display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.08em;position:sticky;top:0;z-index:10}
-    .appbar img{width:24px;height:24px}
-    .wrap{max-width:980px;margin:0 auto;padding:20px 16px 44px}
-    .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-    .head-actions{display:flex;gap:8px;flex-wrap:wrap}
-    h1{font-size:24px;letter-spacing:.04em;text-transform:uppercase}
-    .hint{font-size:13px;color:var(--muted)}
-    .panel{background:var(--panel);border:var(--border);box-shadow:var(--shadow);padding:16px}
-    .grid{display:grid;grid-template-columns:360px 1fr;gap:16px}
-    @media(max-width:900px){.grid{grid-template-columns:1fr}}
-    video{width:100%;aspect-ratio:3/4;background:#000;border:var(--border)}
-    .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-    button,input,select{font:inherit}
-    button{border:var(--border);box-shadow:var(--shadow-sm);background:#fff;color:var(--ink);padding:10px 12px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-    button:active{transform:translate(3px,3px);box-shadow:none}
-    button:disabled{opacity:.4;cursor:not-allowed}
-    button svg{width:16px;height:16px}
-    #startBtn{background:var(--brand);color:var(--ink)}
-    #photoBtn,#exportCsvBtn{background:var(--accent)}
-    input,select{border:var(--border);background:var(--bg);padding:10px 12px;width:100%}
-    .status{font-size:14px;margin-top:10px;font-weight:700}
-    .list{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}
-    .item{border:var(--border);box-shadow:var(--shadow-sm);padding:10px 12px;background:#fff;border-left-width:8px}
-    .item.ok{border-left-color:var(--accent)}
-    .item.line{border-left-color:var(--live)}
-    .item.bad{border-left-color:var(--brand)}
+    .wrap{max-width:980px;margin:0 auto;padding:24px 16px 44px}
+    .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .head-actions,.controls{display:flex;gap:8px;flex-wrap:wrap}
+    .controls{margin-top:12px}
+    .hint,.small,.summary{font-size:14px;color:var(--muted)}
+    /* Two panels, one line between them. */
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:3px;padding:3px;background:var(--ink)}
+    .grid .panel{border:0;min-width:0;padding:16px}
+    @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+    video{display:block;width:100%;aspect-ratio:3/4;background:var(--ink)}
+    .btn svg{width:18px;height:18px;flex-shrink:0}
+    input,select{border:var(--border);border-radius:0;background:var(--bg);color:var(--ink);padding:10px 12px;width:100%;min-height:44px}
+    .status{margin-top:12px;font-weight:700}
+    .label{display:block;font-size:14px;font-weight:500;margin:16px 0 4px}
+    .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .list{margin-top:12px;max-height:72vh;overflow:auto}
+    .item{border-top:var(--border);padding:12px 0}
     .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-    .badge{font-size:12px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border:2px solid var(--ink)}
-    .item.ok .badge{background:var(--accent);color:var(--ink)}
-    .item.line .badge{background:var(--live);color:var(--ink)}
-    .item.bad .badge{background:var(--brand);color:var(--ink)}
-    .meta{font-size:13px;color:#333;margin-top:6px}
-    .small{font-size:12px;color:var(--muted)}
-    .actions{display:flex;justify-content:flex-end;margin-top:8px}
-    .actions button{font-size:12px;padding:6px 8px;box-shadow:none}
-    .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .summary{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:700}
-    ul{margin:8px 0 0;padding-left:18px}
-    .label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+    .badge{font-size:24px;padding:2px 10px}
+    .item.ok .badge{background:var(--accent)}
+    .item.line .badge{background:var(--live)}
+    .item.bad .badge{background:var(--brand)}
+    .meta{margin-top:8px}
+    .actions{margin-top:8px}
+    ul{margin-top:8px;list-style:none;font-size:14px}
   </style>
 </head>
 <body>
-  <div class="appbar"><img src="/brand/quinapp-symbol-mono.svg" width="24" height="24" alt="" /> QUINAPP · Escàner</div>
+  ${appBar('Escàner')}
   <main class="wrap">
     <div class="head">
       <div>
-        <h1>Escaneig per lots</h1>
-        <div class="hint">Escaneja diversos QR seguits sense sortir de la pantalla.</div>
+        <h1>Escàner de cartons</h1>
+        <div class="hint">Un QR darrere l’altre: aquí veus quin cartó canta i quin no.</div>
       </div>
       <div class="head-actions">
-        <button id="exportCsvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar CSV</button>
-        <button id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Esborrar resultats</button>
+        <button id="exportCsvBtn" class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar CSV</button>
+        <button id="clearBtn" class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Esborrar resultats</button>
       </div>
     </div>
     <section class="grid">
       <div class="panel">
         <video id="video" autoplay playsinline muted></video>
         <div class="controls">
-          <button id="startBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Iniciar càmera</button>
-          <button id="stopBtn" disabled>Aturar</button>
-          <button id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Fer foto del QR</button>
+          <button id="startBtn" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Obrir la càmera</button>
+          <button id="stopBtn" class="btn" disabled>Aturar</button>
+          <button id="photoBtn" class="btn btn-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Fer foto del QR</button>
         </div>
-        <div class="status" id="status" role="status" aria-live="polite">Estat: a punt</div>
-        <label class="label" for="manualInput">Alternativa: enganxa l’enllaç del QR</label>
-        <input id="manualInput" placeholder="Enganxa l’enllaç del QR" type="url" autocapitalize="off" spellcheck="false" />
+        <div class="status" id="status" role="status" aria-live="polite">A punt.</div>
+        <label class="label" for="manualInput">O enganxa l’enllaç del QR</label>
+        <input id="manualInput" placeholder="https://…" type="url" autocapitalize="off" spellcheck="false" />
         <input id="photoInput" type="file" accept="image/*" capture="environment" hidden />
         <div class="controls">
-          <button id="manualBtn">Comprovar enllaç</button>
+          <button id="manualBtn" class="btn">Comprovar enllaç</button>
         </div>
       </div>
       <div class="panel">
         <div class="filters">
           <select id="filterStatus" aria-label="Filtrar per estat">
             <option value="all">Tots</option>
-            <option value="invalid">Només sense premi</option>
-            <option value="valid">Només guanyadors (línia o quina)</option>
+            <option value="invalid">Els que encara no</option>
+            <option value="valid">Línia o quina</option>
           </select>
           <select id="filterWindow" aria-label="Filtrar per temps">
             <option value="all">Tot el temps</option>
@@ -671,7 +630,6 @@ function renderValidateBatchHtml(nonce) {
           </select>
         </div>
         <div id="summary" class="summary">0 resultats</div>
-        <div class="small">Resultats (mes recents a dalt)</div>
         <div id="results" class="list"></div>
       </div>
     </section>
@@ -701,7 +659,7 @@ function renderValidateBatchHtml(nonce) {
     let scanCtx = null;
     let audioCtx = null;
 
-    function setStatus(text){ statusEl.textContent = 'Estat: ' + text; }
+    function setStatus(text){ statusEl.textContent = text; }
     function isLocalhostHost() {
       const h = String(location.hostname || '').toLowerCase();
       return h === 'localhost' || h === '127.0.0.1' || h === '::1';
@@ -835,7 +793,7 @@ function renderValidateBatchHtml(nonce) {
     }
     function exportCsv(){
       if(!rows.length){
-        setStatus('encara no hi ha resultats per exportar');
+        setStatus('Encara no hi ha resultats per exportar.');
         return;
       }
       const header = ['timestamp','pin','cardNumber','result','matched','total','missing'];
@@ -862,18 +820,18 @@ function renderValidateBatchHtml(nonce) {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setStatus('CSV exportat');
+      setStatus('CSV exportat.');
     }
     function renderResult(data){
       const item = document.createElement('article');
       const winner = data.valid || data.lines > 0;
-      const verdict = data.valid ? 'QUINA' : data.lines > 0 ? 'LÍNIA' : 'ENCARA NO';
+      const verdict = data.valid ? 'Quina' : data.lines > 0 ? 'Línia' : 'Encara no';
       item.className = 'item ' + (data.valid ? 'ok' : data.lines > 0 ? 'line' : 'bad');
       item.dataset.valid = winner ? '1' : '0';
       item.dataset.ts = String(data.checkedAt || Date.now());
       const top = document.createElement('div'); top.className = 'top';
       const t1 = document.createElement('div');
-      t1.className = 'badge';
+      t1.className = 'badge display';
       t1.textContent = verdict;
       const t2 = document.createElement('div');
       t2.className = 'small';
@@ -881,14 +839,14 @@ function renderValidateBatchHtml(nonce) {
       top.append(t1,t2);
       const meta = document.createElement('div');
       meta.className = 'meta';
-      meta.textContent = 'PIN ' + data.pin + ' · Cartó #' + data.cardNumber + ' · ' + data.matched + '/' + data.total;
+      meta.textContent = 'Cartó ' + data.cardNumber + ' · PIN ' + data.pin + ' · han sonat ' + data.matched + ' de ' + data.total;
       item.append(top, meta);
       if(data.validationUrl){
         item.dataset.validationUrl = data.validationUrl;
       }
       if(!winner && Array.isArray(data.missingSample) && data.missingSample.length){
         const ul = document.createElement('ul');
-        data.missingSample.forEach((s)=>{const li=document.createElement('li');li.textContent=s.artist+' — '+s.title;ul.appendChild(li);});
+        data.missingSample.forEach((s)=>{const li=document.createElement('li');const b=document.createElement('strong');b.textContent=s.title;li.append(b,' · '+s.artist);ul.appendChild(li);});
         item.appendChild(ul);
       }
       if(data.validationUrl){
@@ -896,6 +854,7 @@ function renderValidateBatchHtml(nonce) {
         actions.className = 'actions';
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
+        copyBtn.className = 'btn';
         copyBtn.dataset.action = 'copy-link';
         copyBtn.textContent = 'Copiar enllaç';
         actions.appendChild(copyBtn);
@@ -912,7 +871,7 @@ function renderValidateBatchHtml(nonce) {
         missing: Array.isArray(data.missingSample) ? data.missingSample.map((s)=> (s.artist || '') + ' - ' + (s.title || '')) : [],
       });
       playFeedback(winner);
-      setStatus(verdict + ' · Cartó #' + data.cardNumber);
+      setStatus(verdict + ' · Cartó ' + data.cardNumber);
       applyFilters();
     }
     async function validateDs(d,s){
@@ -925,7 +884,7 @@ function renderValidateBatchHtml(nonce) {
     }
     async function processRaw(raw){
       const q = extractDs(raw);
-      if(!q){ setStatus('QR no reconegut'); return; }
+      if(!q){ setStatus('Aquest QR no és d’un cartó de QuinApp.'); return; }
       try{
         await validateDs(q.d, q.s);
       }catch(err){
@@ -963,7 +922,7 @@ function renderValidateBatchHtml(nonce) {
     }
     async function startCam(){
       if(!navigator.mediaDevices?.getUserMedia){
-        setStatus('Camera web no compatible. Usa "Foto QR" o validar manual.');
+        setStatus('Aquest navegador no pot obrir la càmera. Fes una foto del QR o enganxa’n l’enllaç.');
         return;
       }
       const secureLike = window.isSecureContext || isLocalhostHost();
@@ -974,14 +933,14 @@ function renderValidateBatchHtml(nonce) {
       if('BarcodeDetector' in window){
         try{
           detector = new BarcodeDetector({ formats: ['qr_code'] });
-          setStatus('escanejant…');
+          setStatus('Escanejant…');
         }catch{
           detector = null;
         }
       }
       if(!detector){
         await ensureJsQr();
-        setStatus('escanejant…');
+        setStatus('Escanejant…');
       }
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio:false });
       video.srcObject = stream;
@@ -994,7 +953,7 @@ function renderValidateBatchHtml(nonce) {
       detector = null;
       video.srcObject = null;
       startBtn.disabled = false; stopBtn.disabled = true;
-      setStatus('aturat');
+      setStatus('Càmera aturada.');
     }
     startBtn.addEventListener('click', async()=>{ try{ await startCam(); }catch(e){ setStatus(e.message || 'No es pot obrir la càmera'); }});
     stopBtn.addEventListener('click', stopCam);
@@ -1009,7 +968,7 @@ function renderValidateBatchHtml(nonce) {
       const article = btn.closest('.item');
       const link = article?.dataset?.validationUrl || '';
       if(!link){
-        setStatus('enllaç no disponible');
+        setStatus('Aquest resultat no té enllaç.');
         return;
       }
       try{
@@ -1023,9 +982,9 @@ function renderValidateBatchHtml(nonce) {
           document.execCommand('copy');
           temp.remove();
         }
-        setStatus('enllaç copiat');
+        setStatus('Enllaç copiat.');
       }catch{
-        setStatus('no es pot copiar');
+        setStatus('No s’ha pogut copiar l’enllaç.');
       }
     });
     manualBtn.addEventListener('click', ()=> processRaw(manualInput.value.trim()));
@@ -1038,10 +997,10 @@ function renderValidateBatchHtml(nonce) {
       const file = photoInput.files?.[0];
       if(!file) return;
       try{
-        setStatus('processant foto...');
+        setStatus('Mirant la foto…');
         const raw = await decodeQrFromImageFile(file);
         if(!raw){
-          setStatus('Cap QR detectat a la foto');
+          setStatus('No es veu cap QR a la foto. Torna-ho a provar de més a prop.');
           return;
         }
         await processRaw(raw);
@@ -1062,69 +1021,38 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
   return `<!doctype html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Cartó ${htmlEscape(card.number)} · QUINAPP</title>
-  <link rel="icon" href="/brand/quinapp-symbol.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  ${pageHead(`Cartó ${card.number}`)}
   <style>
-    :root{--bg:#faf9f6;--panel:#fff;--ink:#0d0d0d;--muted:#6b6b6b;--brand:#ff4b4b;--accent:#ffe234;--live:#00c896;--border:3px solid #0d0d0d;--shadow-sm:3px 3px 0 #0d0d0d}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
-    .appbar{background:var(--accent);border-bottom:var(--border);padding:12px 16px;display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.08em;position:sticky;top:0;z-index:10}
-    .appbar img{width:24px;height:24px}
-    .wrap{max-width:600px;margin:0 auto;padding:20px 16px 44px}
-    .header{text-align:center;margin-bottom:18px}
-    h1{font-size:24px;letter-spacing:.04em;text-transform:uppercase}
-    .meta{font-size:14px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
-    .now-playing{background:var(--accent);border:var(--border);box-shadow:var(--shadow-sm);padding:16px;margin:18px 0;text-align:center}
-    .now-playing h2{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
-    .now-song{font-size:20px;font-weight:800;word-break:break-word}
-    .grid{display:grid;grid-template-columns:repeat(${safeCols},minmax(0,1fr));gap:8px;margin:18px 0}
-    .cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;overflow-wrap:anywhere;background:#fff;border:var(--border);box-shadow:var(--shadow-sm);padding:10px 6px;text-align:center;font-weight:700;cursor:pointer;user-select:none;transition:transform .08s,background .12s,box-shadow .08s}
-    .cell:active{transform:translate(2px,2px);box-shadow:none}
-    .cell.marked{background:var(--accent);color:var(--ink)}
-    .artist{font-size:11px;color:var(--muted);margin-bottom:2px}
-    .cell.marked .artist{color:var(--ink)}
-    .title{font-size:13px;line-height:1.15}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-    button{font-family:inherit;border:var(--border);box-shadow:var(--shadow-sm);padding:14px 12px;font-weight:700;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
-    button:active{transform:translate(3px,3px);box-shadow:none}
-    button:disabled{opacity:.4;cursor:not-allowed}
-    #claimLine{background:var(--accent)}
-    #claimBingo{background:var(--brand);color:var(--ink)}
-    button svg{width:18px;height:18px}
-    .status{margin-top:18px;text-align:center;font-size:18px;font-weight:800;min-height:24px}
-    @media(max-width:430px){.grid{gap:6px}.cell{padding:8px 4px}.title{font-size:12px}.artist{font-size:10px}}
+    .wrap{max-width:640px;margin:0 auto;padding:16px 12px 44px}
+    .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .now{margin:12px 0;padding:12px 16px;background:var(--accent);border:var(--border);text-align:center}
+    .now .display{font-size:28px;overflow-wrap:anywhere}
+    .tip,.status{min-height:32px;margin-top:12px;text-align:center;font-size:22px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .actions .btn{min-height:60px;padding-inline:4px}
+    @media(max-width:350px){.actions .btn{font-size:20px}}
   </style>
 </head>
 <body>
-  <div class="appbar"><img src="/brand/quinapp-symbol-mono.svg" width="24" height="24" alt="" /> QUINAPP</div>
-  <div class="wrap">
-    <div class="header">
-      <h1>Cartó #${htmlEscape(card.number)}</h1>
-      <div class="meta">PIN: ${htmlEscape(pin)} · ${htmlEscape(card.songs.length)} cançons</div>
+  ${appBar()}
+  <main class="wrap">
+    <div class="head"><h1>Cartó ${htmlEscape(card.number)}</h1><span>PIN ${htmlEscape(pin)}</span></div>
+    <div class="now" role="status" aria-live="polite">
+      <p>Sona ara</p>
+      <p id="nowTitle" class="display">Encara res</p>
+      <p id="nowArtist">Orelles a punt!</p>
     </div>
-
-    <div id="nowPlaying" class="now-playing">
-      <h2>Sonant ara</h2>
-      <div id="nowSong" class="now-song" role="status" aria-live="polite">Esperant…</div>
-    </div>
-
-    <div id="grid" class="grid"></div>
-
+    <div id="grid"></div>
+    <p id="tip" class="tip display" role="status" aria-live="polite"></p>
     <div class="actions">
-      <button id="claimLine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Reclamar línia</button>
-      <button id="claimBingo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> QUINA!</button>
+      <button id="claimLine" class="btn btn-accent big-btn" type="button">Cantar línia</button>
+      <button id="claimBingo" class="btn btn-primary big-btn" type="button">Cantar quina</button>
     </div>
+    <p id="status" class="status display" role="status" aria-live="polite"></p>
+  </main>
 
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-  </div>
-
-  <script nonce="${nonce}">
+  <script type="module" nonce="${nonce}">
+    import { buildCarto } from '/brand/carto.js';
     const pin = ${jsStringLiteral(pin)};
     const cardId = ${jsStringLiteral(card.id)};
     const cardSongs = ${jsonForScript(card.songs)};
@@ -1140,32 +1068,15 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
     let drawnSongs = [];
     let eventSource = null;
 
-    // Cells are built once and repainted in place, so keyboard focus survives
-    // every mark and every draw broadcast.
-    const cells = cardSongs.map((song, idx) => {
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = 'cell';
-      const artistEl = document.createElement('span');
-      artistEl.className = 'artist';
-      artistEl.textContent = song.artist;
-      const titleEl = document.createElement('span');
-      titleEl.className = 'title';
-      titleEl.textContent = song.title;
-      cell.append(artistEl, titleEl);
-      cell.addEventListener('click', () => toggleMark(idx));
-      document.getElementById('grid').appendChild(cell);
-      return cell;
-    });
+    const paint = buildCarto(document.getElementById('grid'), cardSongs, ${safeCols}, toggleMark);
+    renderGrid();
 
     function renderGrid() {
-      cells.forEach((cell, idx) => {
-        const on = marked.has(idx);
-        cell.classList.toggle('marked', on);
-        cell.setAttribute('aria-pressed', String(on));
-      });
+      const lines = paint(marked);
+      document.getElementById('tip').textContent = marked.size === cardSongs.length
+        ? 'Tens quina. Crida-ho fort!'
+        : lines ? 'Tens línia. Crida-ho fort!' : '';
     }
-    renderGrid();
 
     function toggleMark(idx) {
       if (marked.has(idx)) {
@@ -1178,18 +1089,14 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
     }
 
     function updateNowPlaying() {
-      const now = document.getElementById('nowSong');
-      if (drawnSongs.length > 0) {
-        const last = drawnSongs[drawnSongs.length - 1];
-        now.textContent = \`\${last.artist} — \${last.title}\`;
-      } else {
-        now.textContent = 'Esperant…';
-      }
+      const last = drawnSongs[drawnSongs.length - 1];
+      document.getElementById('nowTitle').textContent = last ? last.title : 'Encara res';
+      document.getElementById('nowArtist').textContent = last ? last.artist : 'Orelles a punt!';
     }
 
     async function claim(type) {
       const status = document.getElementById('status');
-      status.textContent = 'Enviant reclamació...';
+      status.textContent = 'Ho comprovem…';
       try {
         const res = await fetch(\`/api/sessions/\${pin}/claims\`, {
           method: 'POST',
@@ -1199,12 +1106,12 @@ function renderPlayCardHtml(pin, card, nonce, cols = 5) {
         const data = await res.json();
         if (res.ok) {
           const label = type === 'linea' ? 'Línia' : 'Quina';
-          status.textContent = data.valid ? \`\${label} vàlida! Ensenya-ho al locutor.\` : \`\${label} no vàlida\`;
+          status.textContent = data.valid ? \`\${label} bona! Ensenya-ho al locutor.\` : \`Encara no tens \${label.toLowerCase()}: falten cançons per sonar.\`;
         } else {
-          status.textContent = data.error || 'Error';
+          status.textContent = data.error || 'No s’ha pogut comprovar. Torna-ho a provar.';
         }
       } catch (err) {
-        status.textContent = "No s'ha enviat. Comprova la Wi-Fi i torna-ho a provar.";
+        status.textContent = 'No s’ha enviat. Mira si tens connexió i torna-ho a provar.';
       }
       // The result stays on screen so the player can show it to the host.
     }
@@ -1282,9 +1189,10 @@ const ssePingTimer = startSsePing(sseClients, SSE_PING_INTERVAL_MS);
 
 async function serveStatic(req, res, pathname) {
   const safePath = pathname === '/' ? '/index.html' : pathname;
-  const filePath = path.join(WEB_ROOT, safePath);
+  const root = pathname.startsWith('/fonts/') ? ASSETS_ROOT : WEB_ROOT;
+  const filePath = path.join(root, safePath);
 
-  if (!filePath.startsWith(WEB_ROOT)) {
+  if (!filePath.startsWith(root + path.sep)) {
     notFound(res);
     return;
   }
@@ -1299,6 +1207,7 @@ async function serveStatic(req, res, pathname) {
       ext === '.json' ? 'application/json; charset=utf-8' :
       ext === '.svg' ? 'image/svg+xml' :
       ext === '.png' ? 'image/png' :
+      ext === '.woff' ? 'font/woff' :
       'application/octet-stream';
 
     const headers = { 'Content-Type': type };
@@ -1792,17 +1701,17 @@ const requestHandler = async (req, res) => {
     const pin = url.searchParams.get('pin') || '';
     const cardId = url.searchParams.get('card') || '';
     if (!pin || !cardId) {
-      sendPlayerError(res, 400, 'Enllaç incomplet', 'Torna a escanejar el QR del cartó.');
+      sendPlayerError(res, 400, 'Falta un tros d’enllaç', 'Torna a escanejar el QR del cartó.');
       return;
     }
     const session = getSession(pin);
     if (!session) {
-      sendPlayerError(res, 404, 'Partida acabada', 'Aquesta partida ja no existeix. Demana un cartó nou a l’organitzador.');
+      sendPlayerError(res, 404, 'Partida acabada', 'Aquesta partida ja no existeix. Demana un cartó nou a qui l’organitza.');
       return;
     }
     const card = getCard(pin, cardId);
     if (!card) {
-      sendPlayerError(res, 404, 'Cartó no actiu', 'Aquest cartó ja no és de la partida. Demana’n un de nou a l’organitzador.');
+      sendPlayerError(res, 404, 'No trobem el teu cartó', 'Aquest cartó ja no és de la partida. Demana’n un de nou a qui l’organitza.');
       return;
     }
     const nonce = randomBytes(16).toString('base64');
@@ -1818,7 +1727,7 @@ const server = http.createServer(requestHandler);
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
 server.listen(PORT, HOST, () => {
-  console.log(`QUINAPP corrent a http://${HOST}:${PORT}`);
+  console.log(`QuinApp corrent a http://${HOST}:${PORT}`);
   console.log(`SQLite: ${dbPath}`);
 });
 
@@ -1839,7 +1748,7 @@ if (process.env.QUINAPP_HTTPS !== '0') {
       httpsServer.listen(HTTPS_PORT, HOST, () => {
         const ip = listNetworkUrls(HTTPS_PORT).find((u) => !u.includes('127.0.0.1') && !u.includes('localhost'));
         const lan = ip ? ip.replace('http://', 'https://') : `https://${HOST}:${HTTPS_PORT}`;
-        console.log(`QUINAPP HTTPS (càmera mòbil) a ${lan}`);
+        console.log(`QuinApp HTTPS (càmera mòbil) a ${lan}`);
       });
       httpsServer.on('error', (err) => {
         console.error('[HTTPS] no disponible:', err.message);

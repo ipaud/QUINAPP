@@ -42,9 +42,18 @@ export async function loadPunkKit(pdfDoc) {
   };
 }
 
+/** Typographic quotes, dashes and dots become plain ones: the fonts carry Latin-1 only. */
+export function plain(value) {
+  return String(value ?? '')
+    .replace(/[‘’‛′]/g, "'")
+    .replace(/[“”„″]/g, '"')
+    .replace(/[‐-―−]/g, '-')
+    .replace(/…/g, '...');
+}
+
 /** Uppercase, keeps Latin-1 accents (the fonts have them), strips the rest. */
 export function punkText(value, maxLen = 80) {
-  return String(value ?? '')
+  return plain(value)
     .normalize('NFC')
     .replace(/[^ -ÿ]/g, (ch) => ch.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^ -ÿ]/g, ''))
     .toUpperCase()
@@ -107,12 +116,12 @@ function rotated(page, cx, cy, deg, fn) {
   page.pushOperators(popGraphicsState());
 }
 
-function capHeight(font, size) {
+export function capHeight(font, size) {
   const f = font.embedder?.font;
   return f?.capHeight ? (f.capHeight / f.unitsPerEm) * size : size * 0.72;
 }
 
-function wrapWords(font, text, size, maxW) {
+export function wrapWords(font, text, size, maxW) {
   const lines = [];
   let line = '';
   for (const word of text.split(' ')) {

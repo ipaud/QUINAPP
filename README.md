@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="apps/web/brand/quinapp-symbol.svg" width="96" height="96" alt="Símbol QUINAPP" />
+<img src="build/icon.png" width="128" height="128" alt="Icona de QuinApp" />
 
-# QUINAPP
+# QuinApp
 
-**Quina musical (bingo de cançons) per a esdeveniments — multiplataforma (navegador) i amb assistent guiat.**
+**La quina de tota la vida, però en lloc de números, cançons.**
 
 Connecta amb Spotify, importa una playlist, genera cartons en PDF amb QR signats,
 sorteja en directe amb reproducció automàtica (fragments de 30 s) i valida els cartons
 guanyadors escanejant el QR des del mòbil.
 
-<img src="docs/screenshots/14-wizard-play.png" alt="QUINAPP — pantalla de joc" width="520" />
+<img src="docs/screenshots/14-wizard-play.png" alt="QuinApp — pantalla de joc" width="520" />
 
 </div>
 
@@ -18,9 +18,9 @@ guanyadors escanejant el QR des del mòbil.
 
 ## Què és
 
-QUINAPP és una eina per organitzar **quines musicals** (bingo on cada casella és una
+QuinApp és una eina per organitzar **quines musicals** (una quina on cada casella és una
 cançó). El locutor sorteja cançons una a una; els jugadors marquen el seu cartó i
-canten *línia* o *bingo*. L'app gestiona tot el flux: muntar la llista, generar cartons,
+canten *línia* o *quina*. L'app gestiona tot el flux: muntar la llista, generar cartons,
 imprimir-los en PDF amb un QR únic per cartó, sortejar en directe i validar els cartons
 guanyadors escanejant el QR amb el mòbil.
 
@@ -62,7 +62,7 @@ Instal·ladors a la **[darrera Release](https://github.com/ipaud/QUINAPP/release
 - <img src="docs/readme-icons/compass.svg" width="16" alt=""> **Assistent guiat de 5 passos** (vista per defecte): Spotify → Playlist → Cançons → Cartons → Jugar.
   Pensat per a usuaris sense coneixements tècnics. Botó **Mode avançat** per a la consola d'operador.
 - <img src="docs/readme-icons/headphones.svg" width="16" alt=""> **Spotify integrat** — botó «Connectar» i **popup de consentiment** (PKCE; el Client ID de
-  QUINAPP ja ve inclòs, l'usuari no escriu res). Importa llistes i, amb **compte Premium** de cada
+  QuinApp ja ve inclòs, l'usuari no escriu res). Importa llistes i, amb **compte Premium** de cada
   usuari, reprodueix dins el navegador (l'assistent avisa en connectar si el compte no és Premium).
   **Sense Spotify:** escriu o enganxa les cançons, o puja un CSV/Excel.
 - <img src="docs/readme-icons/play.svg" width="16" alt=""> **Reproducció automàtica** en sortejar, amb mode **fragment de 30 s** opcional que comença per la
@@ -70,7 +70,7 @@ Instal·ladors a la **[darrera Release](https://github.com/ipaud/QUINAPP/release
 - <img src="docs/readme-icons/dices.svg" width="16" alt=""> **Sorteig determinista i reproduïble** — basat en *seed*; mateixa seed → mateix ordre.
 - <img src="docs/readme-icons/radio-tower.svg" width="16" alt=""> **Temps real (SSE)** — locutor, pantalla de joc i pàgines de jugador sincronitzats a l'instant.
 - <img src="docs/readme-icons/grid-3x3.svg" width="16" alt=""> **Generació de cartons** sense duplicats, mida configurable (files × columnes), PIN automàtic.
-- <img src="docs/readme-icons/file-text.svg" width="16" alt=""> **PDF Pro** — A4 (2 per pàgina) o A5, predefinits (esdeveniment / impremta / estalvi tinta / punk B/N per a cartolina, amb títol i número de kina),
+- <img src="docs/readme-icons/file-text.svg" width="16" alt=""> **PDF Pro** — A4 (2 per pàgina) o A5, predefinits (esdeveniment / impremta / estalvi tinta / punk B/N per a cartolina, amb títol i número de quina),
   cada cartó amb **QR signat (HMAC SHA-256)**.
 - <img src="docs/readme-icons/smartphone.svg" width="16" alt=""> **Validació des del mòbil** — escàner per lots (`/validate-batch`) amb so/vibració, fallback de
   **foto** i descodificació **jsQR servida local** (immune a adblockers).
@@ -213,8 +213,8 @@ La primera pantalla és un **assistent** pensat per a qualsevol usuari:
 
 <img src="docs/screenshots/13-wizard-cards.png" alt="Pas 4 · Generar cartons" width="560" />
 
-**5. Jugar** — **<img src="docs/readme-icons/play.svg" width="14" alt=""> Següent cançó** (amb autoplay), **Sonant ara**, la següent plegada (només locutor),
-**historial** i **reclamacions dels mòbils**, reproduir/pausar, toggle **fragment de 30 s**,
+**5. Jugar** — **<img src="docs/readme-icons/play.svg" width="14" alt=""> Següent cançó** (amb autoplay), **Sona ara**, la següent plegada (només locutor),
+**historial** i **qui ha cantat**, reproduir/pausar, toggle **fragment de 30 s**,
 **Validar cartons amb el mòbil** (QR cap a l'escàner, amb l'avís del certificat explicat) i
 **Projectar per al públic** (finestra amb la cançó i el comptador, mai la següent). **Nova quina** demana confirmació.
 
@@ -222,7 +222,7 @@ La primera pantalla és un **assistent** pensat per a qualsevol usuari:
 
 > L'estat de l'assistent es desa al navegador: si recarregues a mig flux, recupera el pas i les dades.
 
-> <img src="docs/readme-icons/headphones.svg" width="16" alt=""> **Spotify.** QUINAPP porta el *Client ID* de la seva pròpia app de Spotify
+> <img src="docs/readme-icons/headphones.svg" width="16" alt=""> **Spotify.** QuinApp porta el *Client ID* de la seva pròpia app de Spotify
 > (`BUILTIN_SPOTIFY_CLIENT_ID` a `apps/api/src/server.mjs`; en PKCE no és secret). L'usuari final
 > només prem «Connectar» i veu el **popup de consentiment** de Spotify. Per reproduir dins
 > l'app, cada usuari necessita **el seu compte Premium**.
@@ -255,7 +255,7 @@ La primera pantalla és un **assistent** pensat per a qualsevol usuari:
 - La **càmera en directe** requereix context segur. Per això s'arrenca també un servidor
   **HTTPS** (port `3443`) amb cert autosignat; el QR de «Comprovar» hi apunta. Al mòbil,
   accepta l'avís de certificat un cop i ja pots usar la càmera. (Alternativa sempre vàlida:
-  el botó **«Foto QR»**, que fa una foto del QR.)
+  el botó **«Fer foto del QR»**, que fa una foto del QR.)
 
 <p align="center"><img src="docs/screenshots/06-qr-scanner.png" alt="Escàner QR per lots" width="640" /></p>
 
@@ -304,7 +304,7 @@ Pàgines HTML per al mòbil: `/play-card`, `/validate-card`, `/validate-batch`.
   contra les cançons ja sonades de la sessió.
 - `/validate-batch` permet escanejar molts QR seguits: càmera en directe (detector natiu o
   **jsQR servit local**) o **foto del QR**, amb so/vibració i exportació CSV.
-- `/play-card` és la pantalla del jugador al mòbil: marca les caselles i reclama línia/bingo.
+- `/play-card` és la pantalla del jugador al mòbil: marca les caselles i canta línia o quina.
 
 <p align="center"><img src="docs/screenshots/05-player-card.png" alt="Cartó del jugador (mòbil)" width="320" /></p>
 

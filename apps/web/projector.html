@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pantalla · QUINAPP</title>
-  <link rel="icon" href="./brand/quinapp-symbol.svg" type="image/svg+xml" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <title>Pantalla · QuinApp</title>
+  <link rel="icon" href="./brand/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./brand/brand.css" />
   <link rel="stylesheet" href="./projector.css" />
 </head>
 <body>
   <!-- Audience screen: only what has already sounded. Never the next song. -->
   <header class="proj-top">
-    <img src="./brand/quinapp-symbol-negatiu.svg" width="56" height="56" alt="" />
-    <span class="proj-wordmark">QUINAPP</span>
-    <span id="projCounter" class="proj-counter">0 / —</span>
+    <img src="./brand/logo.svg" width="171" height="80" alt="QuinApp" />
+    <p class="proj-counter"><span id="projCounter" class="display">0 / —</span> sonades</p>
   </header>
   <main class="proj-main" role="status" aria-live="polite">
-    <p class="proj-label">Sonant ara</p>
-    <p id="projArtist" class="proj-artist">Esperant la primera cançó</p>
-    <p id="projTitle" class="proj-title"></p>
+    <p id="projLabel" class="proj-label display">Sona ara</p>
+    <p id="projTitle" class="proj-title display">Encara res</p>
+    <p id="projArtist" class="proj-artist">Orelles a punt!</p>
   </main>
+  <section id="projHistory" class="proj-history" hidden>
+    <h2>Ja han sonat</h2>
+    <ul id="projList"></ul>
+  </section>
   <p id="projHint" class="proj-hint">Fes clic per posar-la a pantalla completa</p>
   <script type="module" src="./projector.js"></script>
 </body>

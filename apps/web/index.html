@@ -4,14 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#ffe234" />
-  <meta name="description" content="QUINAPP · Quina musical. Juga, canta, valida." />
-  <title>QUINAPP · Quina musical</title>
-  <link rel="icon" href="./brand/quinapp-symbol.svg" type="image/svg+xml" />
+  <meta name="description" content="La quina de tota la vida, però en lloc de números, cançons." />
+  <title>QuinApp · Quina musical</title>
+  <link rel="icon" href="./brand/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="./brand/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./brand/brand.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -20,39 +18,29 @@
 
   <header class="app-header">
     <div class="header-inner">
-      <h1 class="logo">
-        <!-- Sobre groc: versió monocroma del símbol (manual §04) -->
-        <img class="logo-symbol" src="./brand/quinapp-symbol-mono.svg" width="32" height="32" alt="" />
-        <span class="logo-text">QUINAPP</span>
-      </h1>
+      <h1 class="logo"><img src="./brand/logo.svg" width="94" height="44" alt="QuinApp" /></h1>
       <nav class="tabs" aria-label="Seccions">
-        <button class="tab-btn active" data-tab="session">SESSIÓ</button>
-        <button class="tab-btn" data-tab="locutor">LOCUTOR</button>
-        <button class="tab-btn" data-tab="game">JOC</button>
-        <button class="tab-btn" data-tab="mobile">MÒBIL</button>
+        <button class="tab-btn active" data-tab="session">Sessió</button>
+        <button class="tab-btn" data-tab="locutor">Locutor</button>
+        <button class="tab-btn" data-tab="game">Joc</button>
+        <button class="tab-btn" data-tab="mobile">Mòbil</button>
       </nav>
-      <div id="liveIndicator" class="live-badge live-off" role="status" aria-live="polite"><span data-icon="dot"></span> DESCONNECTAT</div>
-      <div id="serverIndicator" class="server-badge server-off" role="status" aria-live="polite">SENSE SERVIDOR</div>
-      <button id="modeToggle" class="mode-toggle" title="Canviar entre assistent i mode avançat">Mode avançat</button>
+      <div id="liveIndicator" class="live-badge live-off" role="status" aria-live="polite"><span data-icon="dot"></span> Desconnectat</div>
+      <div id="serverIndicator" class="server-badge server-off" role="status" aria-live="polite">Sense servidor</div>
+      <button id="modeToggle" class="btn mode-toggle" title="Canviar entre assistent i mode avançat">Mode avançat</button>
     </div>
   </header>
 
   <!-- ── Assistent guiat (vista base) ───────────────────────────────────────── -->
   <section id="wizard" class="wizard" tabindex="-1" aria-label="Assistent de creació de quina">
-    <div class="brand-lockup">
-      <img class="brand-lockup-symbol" src="./brand/quinapp-symbol.svg" width="88" height="88" alt="" />
-      <div class="brand-lockup-text">
-        <span class="brand-tag">Quina musical</span>
-        <p class="brand-wordmark">QUINAPP</p>
-        <p class="brand-claim">Munta una quina musical en minuts.</p>
-      </div>
-    </div>
+    <p class="wiz-claim display">La quina de tota la vida, però en lloc de números, cançons.</p>
+    <!-- Five steps, like the five letters of QUINA: each one done fills a cell of the line. -->
     <ol class="wiz-steps" aria-hidden="true">
-      <li class="wiz-step-dot active" data-step="1"><span>1</span> Spotify</li>
-      <li class="wiz-step-dot" data-step="2"><span>2</span> Playlist</li>
-      <li class="wiz-step-dot" data-step="3"><span>3</span> Cançons</li>
-      <li class="wiz-step-dot" data-step="4"><span>4</span> Cartons</li>
-      <li class="wiz-step-dot" data-step="5"><span>5</span> Jugar</li>
+      <li class="wiz-step-dot active" data-step="1"><span class="display">1</span> Spotify</li>
+      <li class="wiz-step-dot" data-step="2"><span class="display">2</span> Playlist</li>
+      <li class="wiz-step-dot" data-step="3"><span class="display">3</span> Cançons</li>
+      <li class="wiz-step-dot" data-step="4"><span class="display">4</span> Cartons</li>
+      <li class="wiz-step-dot" data-step="5"><span class="display">5</span> Jugar</li>
     </ol>
 
     <!-- Pas 1 -->
@@ -158,9 +146,9 @@
     <div class="wiz-panel" data-wiz="5" hidden>
       <h2>A jugar!</h2>
       <div class="now-hero" role="status" aria-live="polite">
-        <div class="now-label">SONANT ARA</div>
-        <div id="wizNowArtist" class="now-artist">—</div>
-        <div id="wizNowTitle" class="now-title">Prem «Següent cançó»</div>
+        <div class="now-label">Sona ara</div>
+        <div id="wizNowTitle" class="now-title display">Encara res</div>
+        <div id="wizNowArtist" class="now-artist">Prem «Següent cançó»</div>
         <div id="wizCounter" class="event-big-counter">0 / —</div>
       </div>
       <p id="wizSpotifyHint" class="hint"></p>
@@ -177,12 +165,12 @@
       </div>
       <button id="wizProject" class="btn btn-ghost full"><span data-icon="maximize"></span> Projectar per al públic</button>
       <div class="wiz-history-wrap">
-        <div class="queue-title" id="wizClaimsTitle">Reclamacions dels mòbils</div>
-        <ol id="wizClaims" class="drawn-list" aria-labelledby="wizClaimsTitle"><li class="drawn-empty">Encara cap reclamació.</li></ol>
+        <div class="queue-title" id="wizClaimsTitle">Qui ha cantat</div>
+        <ol id="wizClaims" class="drawn-list" aria-labelledby="wizClaimsTitle"><li class="drawn-empty">Ningú ha cantat encara. Orelles!</li></ol>
       </div>
       <div class="wiz-history-wrap">
-        <div class="queue-title">Historial de cançons sonades</div>
-        <ol id="wizHistory" class="drawn-list"><li class="drawn-empty">Encara cap cançó.</li></ol>
+        <div class="queue-title">Ja han sonat</div>
+        <ol id="wizHistory" class="drawn-list"><li class="drawn-empty">Encara no ha sonat cap cançó.</li></ol>
       </div>
       <div class="wiz-nav">
         <button id="wizOpenConsole" class="btn btn-ghost">Obrir consola completa (locutor)</button>
@@ -202,7 +190,7 @@
         <label for="pin">PIN sessió</label>
         <input id="pin" inputmode="numeric" autocomplete="off" placeholder="4821" value="4821" />
 
-        <label for="seed">Seed lot</label>
+        <label for="seed">Lot (seed)</label>
         <input id="seed" placeholder="auto" />
 
         <div class="row-2">
@@ -216,11 +204,11 @@
           </div>
         </div>
 
-        <label for="songs">Cançons (Artista — Títol)</label>
+        <label for="songs">Una cançó per línia: Artista - Títol</label>
         <textarea id="songs" spellcheck="false"></textarea>
         <details>
-          <summary class="hint" style="cursor:pointer">Regles de normalització i deduplicat</summary>
-          <div id="songRules" class="hint" style="margin-top:8px">
+          <summary>Regles de normalització i deduplicat</summary>
+          <div id="songRules" class="hint">
             Comparació per artista+títol normalitzats (minúscules, sense accents, trim).
           </div>
         </details>
@@ -275,7 +263,7 @@
           <button id="deleteSessionBtn" class="btn btn-ghost">Esborrar sessió</button>
         </div>
         <hr class="divider" />
-        <h2 style="margin-top:2px">Connexió mòbil</h2>
+        <h2>Connexió mòbil</h2>
         <p class="hint">La URL, el QR i la prova de connexió del mòbil són a la pestanya Mòbil.</p>
         <button id="goToMobileTab" class="btn btn-ghost full">Obrir connexió mòbil <span data-icon="arrow-right"></span></button>
 
@@ -313,9 +301,9 @@
         </p>
 
         <div class="now-hero" role="status" aria-live="polite">
-          <div class="now-label">SONANT ARA</div>
-          <div id="nowArtist" class="now-artist">—</div>
-          <div id="nowTitle" class="now-title">Esperant primera cançó</div>
+          <div class="now-label">Sona ara</div>
+          <div id="nowTitle" class="now-title display">Encara res</div>
+          <div id="nowArtist" class="now-artist">Prem «Següent cançó»</div>
           <div id="eventBigCounter" class="event-big-counter">0 / —</div>
         </div>
 
@@ -382,7 +370,7 @@
       <div class="panel history-panel">
         <h2>Historial</h2>
         <ol id="drawnHistory" class="drawn-list">
-          <li class="drawn-empty">Encara no s'han tret cançons.</li>
+          <li class="drawn-empty">Encara no ha sonat cap cançó.</li>
         </ol>
       </div>
 
@@ -393,10 +381,9 @@
 
       <div class="game-top">
         <div class="now-strip" role="status" aria-live="polite">
-          <span class="now-strip-icon" data-icon="music" aria-hidden="true"></span>
-          <span id="gameNowArtist" class="now-strip-artist">—</span>
-          <span class="now-strip-sep">·</span>
-          <span id="gameNowTitle" class="now-strip-title">Esperant...</span>
+          <span>Sona ara</span>
+          <strong id="gameNowTitle" class="display">Encara res</strong>
+          <span id="gameNowArtist"></span>
         </div>
         <div class="card-nav">
           <button id="prevCard" class="btn btn-ghost nav-btn" aria-label="Cartó anterior"><span data-icon="chevron-left"></span></button>
@@ -405,13 +392,13 @@
         </div>
       </div>
 
-      <div id="grid" class="grid"></div>
+      <div id="grid"></div>
 
       <div class="game-actions">
-        <button id="claimLine" class="btn btn-accent">Reclamar línia</button>
-        <button id="claimBingo" class="btn btn-primary">QUINA!</button>
-        <button id="downloadCurrentPdf" class="btn btn-ghost">PDF cartó</button>
-        <button id="showCardQr" class="btn btn-ghost">QR cartó</button>
+        <button id="claimLine" class="btn btn-accent big-btn">Cantar línia</button>
+        <button id="claimBingo" class="btn btn-primary big-btn">Cantar quina</button>
+        <button id="downloadCurrentPdf" class="btn btn-ghost">PDF del cartó</button>
+        <button id="showCardQr" class="btn btn-ghost">QR del cartó</button>
       </div>
 
       <div class="panel">
@@ -452,7 +439,7 @@
           </div>
         </div>
         <div id="pdfClassicChecks" class="row-2 checks">
-          <label><input id="pdfShowMeta" type="checkbox" checked /> Mostrar meta</label>
+          <label><input id="pdfShowMeta" type="checkbox" checked /> PIN i número de cartó</label>
           <label><input id="pdfHighContrast" type="checkbox" /> Alt contrast</label>
         </div>
         <button id="previewPdf" class="btn btn-ghost full">Previsualitzar cartó actual</button>
@@ -475,11 +462,11 @@
           <button id="shareMobileUrl" class="btn btn-accent">Compartir</button>
           <button id="copyMobileUrl" class="btn btn-ghost">Copiar URL</button>
         </div>
-        <button id="testMobileConnection" class="btn btn-ghost full">Prova connexió</button>
+        <button id="testMobileConnection" class="btn btn-ghost full">Provar la connexió</button>
         <p id="networkHint" class="hint">—</p>
       </div>
       <div class="panel">
-        <h2>QR connexió</h2>
+        <h2>El QR</h2>
         <p class="hint">Escaneja aquest QR amb el mòbil per obrir la consola.</p>
         <div class="qr-wrap">
           <img id="mobileConnectQr" alt="QR connexió mòbil" width="320" height="320" />
@@ -491,9 +478,7 @@
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <img src="./brand/quinapp-symbol-negatiu.svg" width="32" height="32" alt="" />
-      <span class="footer-wordmark">QUINAPP</span>
-      <span class="footer-claim">Juga · Canta · Valida</span>
+      <img src="./brand/logo-blanc.svg" width="94" height="44" alt="QuinApp" />
     </div>
   </footer>
 
