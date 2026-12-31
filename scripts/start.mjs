@@ -41,7 +41,7 @@ async function waitHealth(timeoutMs = 12_000) {
 await import('../apps/api/src/server.mjs');
 
 if (await waitHealth()) {
-  console.log(`\n✅ QUINAPP a ${LOCAL}`);
+  console.log(`\n✅ QuinApp a ${LOCAL}`);
   console.log("   Obre aquesta URL al navegador (s'hauria d'haver obert sola).");
   console.log('   Mòbil: pestanya "Mòbil" → usa la URL/QR dins la mateixa Wi-Fi.');
   if (process.env.QUINAPP_HTTPS !== '0') {

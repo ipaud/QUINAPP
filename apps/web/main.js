@@ -1,3 +1,4 @@
+import { buildCarto } from './brand/carto.js';
 // Errors stay long enough to read and act on; info/success are brief.
 const TOAST_DURATION_MS = { error: 9000, default: 4500 };
 
@@ -324,13 +325,13 @@ function showQrModal(title, qrDataUrl, url, note = '') {
 // ── Live indicator ────────────────────────────────────────────────────────────
 
 function setLiveIndicator(connected) {
-  els.liveIndicator.innerHTML = `${svgIcon('dot')} ${connected ? 'EN DIRECTE' : 'DESCONNECTAT'}`;
+  els.liveIndicator.innerHTML = `${svgIcon('dot')} ${connected ? 'En directe' : 'Desconnectat'}`;
   els.liveIndicator.className = `live-badge ${connected ? 'live-on' : 'live-off'}`;
 }
 
 function setServerIndicator(ok) {
   if (!els.serverIndicator) return;
-  els.serverIndicator.textContent = ok ? 'SERVIDOR OK' : 'SENSE SERVIDOR';
+  els.serverIndicator.textContent = ok ? 'Servidor a punt' : 'Sense servidor';
   els.serverIndicator.className = `server-badge ${ok ? 'server-on' : 'server-off'}`;
 }
 
@@ -367,7 +368,7 @@ function apiHeaders(path, body) {
   return headers;
 }
 
-const API_DOWN = 'No hi ha connexió amb el servidor de QUINAPP. Comprova que l’app segueixi oberta i torna-ho a provar.';
+const API_DOWN = 'No hi ha connexió amb el servidor de QuinApp. Mira que l’app segueixi oberta i torna-ho a provar.';
 const API_FAILED = 'No s’ha pogut fer. Torna-ho a provar.';
 
 async function api(path, options = {}) {
@@ -660,7 +661,7 @@ async function ensureSpotifyPlayer() {
       spotifyPlayback.readyPromise = new Promise((r) => { resolveReady = r; });
 
       spotifyPlayback.player = new window.Spotify.Player({
-        name: 'QUINAPP',
+        name: 'QuinApp',
         getOAuthToken: async (cb) => {
           const tk = await spotifyGetValidToken();
           cb(tk || '');
@@ -836,7 +837,7 @@ const SPOTIFY_POPUP_NAME = 'qm-spotify-login';
 
 async function buildSpotifyAuthUrl() {
   const clientId = currentSpotifyClientId();
-  if (!clientId) throw new Error('Spotify no està configurat en aquest equip. Omple el Client ID o continua manualment.');
+  if (!clientId) throw new Error('Spotify no està configurat en aquest equip. Omple el Client ID o escriu les cançons a mà.');
   lsSet(SPOT_KEYS.clientId, clientId);
 
   const verifier = randomString(96);
@@ -984,39 +985,18 @@ function renderCard(card) {
     return;
   }
 
-  const cols = state.session.cols;
-  els.grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-  els.grid.innerHTML = '';
-
-  card.songs.forEach((song, idx) => {
-    const cell = document.createElement('button');
-    cell.type = 'button';
-    cell.className = `cell${state.marked.has(idx) ? ' marked' : ''}`;
-    cell.setAttribute('aria-pressed', String(state.marked.has(idx)));
-    const artist = document.createElement('div');
-    artist.className = 'artist';
-    artist.textContent = song.artist;
-    const title = document.createElement('div');
-    title.className = 'title';
-    title.textContent = song.title;
-    cell.append(artist, title);
-    cell.addEventListener('click', () => {
-      // Repaint in place: rebuilding the grid would drop keyboard focus.
-      if (state.marked.has(idx)) state.marked.delete(idx);
-      else state.marked.add(idx);
-      const on = state.marked.has(idx);
-      cell.classList.toggle('marked', on);
-      cell.setAttribute('aria-pressed', String(on));
-      renderCardMeta(card);
-    });
-    els.grid.appendChild(cell);
+  const paint = buildCarto(els.grid, card.songs, state.session.cols, (idx) => {
+    if (state.marked.has(idx)) state.marked.delete(idx);
+    else state.marked.add(idx);
+    paint(state.marked);
+    renderCardMeta(card);
   });
-
+  paint(state.marked);
   renderCardMeta(card);
 }
 
 function renderCardMeta(card) {
-  els.cardMeta.textContent = `#${card.number}  ·  ${state.activeCardIndex + 1}/${state.cards.length}  ·  ${state.marked.size}/${card.songs.length} marcades`;
+  els.cardMeta.textContent = `Cartó ${card.number} de ${state.cards.length} · ${state.marked.size}/${card.songs.length} marcades`;
 }
 
 function syncMarksFromDrawn() {
@@ -1056,7 +1036,7 @@ async function renderCardsList() {
     const info = document.createElement('div');
     info.className = 'card-info';
     const strong = document.createElement('strong');
-    strong.textContent = `Cartó #${card.number}`;
+    strong.textContent = `Cartó ${card.number}`;
     const small = document.createElement('small');
     small.textContent = `${card.songs.length} cançons`;
     info.append(strong, document.createElement('br'), small);
@@ -1075,7 +1055,7 @@ async function renderCardsList() {
     } else {
       qrBtn.textContent = 'QR';
     }
-    qrBtn.addEventListener('click', () => showQrModal(`QR Cartó #${card.number}`, qrDataUrl, playUrl));
+    qrBtn.addEventListener('click', () => showQrModal(`QR del cartó ${card.number}`, qrDataUrl, playUrl));
 
     item.append(info, qrBtn);
     els.cardsList.appendChild(item);
@@ -1120,7 +1100,7 @@ function updateSpotifyPlayer(song, forceAutoplay = false) {
   const autoplay = forceAutoplay || Boolean(els.spotifyAutoplay?.checked);
   const src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator${autoplay ? '&autoplay=1' : ''}`;
   if (embed.src !== src) embed.src = src;
-  status.textContent = `Spotify: ${song.artist} — ${song.title}`;
+  status.textContent = `Spotify: ${song.title} · ${song.artist}`;
 }
 
 function songKey(song) {
@@ -1131,12 +1111,12 @@ function updateQueueUi(current = null, next = null) {
   state.nextSong = next || null;
   if (els.queueCurrent) {
     els.queueCurrent.textContent = current
-      ? `Actual: ${current.artist} — ${current.title}`
+      ? `Actual: ${current.title} · ${current.artist}`
       : 'Actual: —';
   }
   if (els.queueNext) {
     els.queueNext.textContent = next
-      ? `Següent: ${next.artist} — ${next.title}`
+      ? `Següent: ${next.title} · ${next.artist}`
       : 'Següent: —';
   }
   if (els.queueBlockedInfo) {
@@ -1209,10 +1189,10 @@ function updateNow(song) {
   state.currentSong = song || null;
   const blocked = song ? state.blockedSongs.has(songKey(song)) : false;
   if (!song) {
-    els.nowArtist.textContent = '—';
-    els.nowTitle.textContent = 'Esperant primera cançó';
-    els.gameNowArtist.textContent = '—';
-    els.gameNowTitle.textContent = 'Esperant...';
+    els.nowArtist.textContent = 'Prem «Següent cançó»';
+    els.nowTitle.textContent = 'Encara res';
+    els.gameNowArtist.textContent = '';
+    els.gameNowTitle.textContent = 'Encara res';
     updateSpotifyPlayer(null);
     updateQueueUi(null, null);
     return;
@@ -1232,25 +1212,20 @@ function updateNow(song) {
 
 // ── Drawn history ─────────────────────────────────────────────────────────────
 
-function addToHistory(song, index) {
-  const empty = els.drawnHistory.querySelector('.drawn-empty');
-  if (empty) empty.remove();
-
+function songLine(song, index) {
   const li = document.createElement('li');
-  const num = document.createElement('span');
-  num.className = 'd-num';
-  num.textContent = String(index);
-  const artist = document.createElement('span');
-  artist.className = 'd-artist';
-  artist.textContent = song.artist;
-  const sep = document.createElement('span');
-  sep.className = 'd-sep';
-  sep.textContent = ' — ';
-  const title = document.createElement('span');
-  title.className = 'd-title';
-  title.textContent = song.title;
-  li.append(num, artist, sep, title);
-  els.drawnHistory.prepend(li);
+  for (const [className, text] of [['d-num display', index], ['d-title', song.title], ['d-artist', song.artist]]) {
+    const span = document.createElement('span');
+    span.className = className;
+    span.textContent = text;
+    li.append(span);
+  }
+  return li;
+}
+
+function addToHistory(song, index) {
+  els.drawnHistory.querySelector('.drawn-empty')?.remove();
+  els.drawnHistory.prepend(songLine(song, index));
 }
 
 function rebuildHistory(songs) {
@@ -1267,14 +1242,14 @@ function rebuildHistory(songs) {
 function applyDrawSong(song, drawnCount) {
   if (!song) {
     state.playlistDone = true;
-    els.nowArtist.textContent = 'Fi de partida';
-    els.nowTitle.textContent = `Han sonat totes les cançons (${drawnCount})`;
-    els.gameNowArtist.textContent = 'Fi de partida';
-    els.gameNowTitle.textContent = `Han sonat totes les cançons (${drawnCount})`;
+    els.nowArtist.textContent = `Han sonat totes les cançons (${drawnCount})`;
+    els.nowTitle.textContent = 'Fi de la partida';
+    els.gameNowArtist.textContent = `Han sonat totes les cançons (${drawnCount})`;
+    els.gameNowTitle.textContent = 'Fi de la partida';
     if (els.eventBigCounter) els.eventBigCounter.textContent = `${drawnCount} / ${els.totalSongs.textContent || '—'}`;
-    if (els.drawNext) { els.drawNext.disabled = true; els.drawNext.innerHTML = svgIcon('check') + ' Playlist finalitzada'; }
+    if (els.drawNext) { els.drawNext.disabled = true; els.drawNext.innerHTML = svgIcon('check') + ' Han sonat totes'; }
     updateQueueUi(null, null);
-    showToast('Totes les cançons han sonat!', 'success');
+    showToast('Han sonat totes les cançons!', 'success');
     if (window.updateWizNow) window.updateWizNow(null, drawnCount);
     return;
   }
@@ -1380,7 +1355,7 @@ async function hydrateSession(pin) {
 
   if (state.playlistDone) {
     els.drawNext.disabled = true;
-    els.drawNext.innerHTML = svgIcon('check') + ' Playlist finalitzada';
+    els.drawNext.innerHTML = svgIcon('check') + ' Han sonat totes';
   } else {
     els.drawNext.disabled = false;
     els.drawNext.innerHTML = svgIcon('play') + ' Següent cançó';
@@ -1474,7 +1449,7 @@ els.spotifyNext?.addEventListener('click', async () => {
   try {
     await spotifyNextTrack();
   } catch (error) {
-    showToast(error.message || 'No es pot avancar', 'error');
+    showToast(error.message || 'No es pot avançar', 'error');
   }
 });
 
@@ -1555,7 +1530,7 @@ els.reviewSongs?.addEventListener('click', async () => {
         body: { songs, existingSongs },
       }));
     renderImportReport(report);
-    showToast(`Revisio llesta: ${report.duplicateCount} duplicades, ${report.conflictiveCount} conflictives`, 'info');
+    showToast(`Revisió feta: ${report.duplicateCount} duplicades, ${report.conflictiveCount} conflictives`, 'info');
   } catch (error) {
     showToast(error.message, 'error');
   }
@@ -1593,12 +1568,12 @@ els.copyPhoneUrl?.addEventListener('click', async () => {
 
 els.refreshMobileInfo?.addEventListener('click', async () => {
   await refreshPhoneConnectionUrl();
-  if (els.phoneUrlBig?.value) showToast('Informacio del mobil actualitzada', 'info');
+  if (els.phoneUrlBig?.value) showToast('Adreça actualitzada', 'info');
 });
 
 els.copyMobileUrl?.addEventListener('click', async () => {
   const value = (els.phoneUrlBig?.value || els.phoneUrl?.value || '').trim();
-  if (!value) { showToast('URL buida', 'error'); return; }
+  if (!value) { showToast('Falta l’adreça', 'error'); return; }
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(value);
@@ -1618,11 +1593,11 @@ els.copyMobileUrl?.addEventListener('click', async () => {
 
 els.shareMobileUrl?.addEventListener('click', async () => {
   const value = (els.phoneUrlBig?.value || els.phoneUrl?.value || '').trim();
-  if (!value) { showToast('URL buida', 'error'); return; }
+  if (!value) { showToast('Falta l’adreça', 'error'); return; }
   try {
     if (navigator.share) {
       await navigator.share({
-        title: 'Connexió mòbil QUINAPP',
+        title: 'Connexió mòbil QuinApp',
         url: value
       });
     } else {
@@ -1635,7 +1610,7 @@ els.shareMobileUrl?.addEventListener('click', async () => {
 
 els.testMobileConnection?.addEventListener('click', async () => {
   const value = (els.phoneUrlBig?.value || els.phoneUrl?.value || '').trim();
-  if (!value) { showToast('URL del mobil buida', 'error'); return; }
+  if (!value) { showToast('Falta l’adreça per al mòbil', 'error'); return; }
   try {
     const probe = await api('/api/system/probe', {
       method: 'POST',
@@ -1781,7 +1756,7 @@ els.resetRound?.addEventListener('click', async () => {
   try {
     if (!state.session) throw new Error('Primer crea o carrega una sessió');
     const adminPin = (els.adminPin?.value || '').trim();
-    const ok = confirm(`Nova tanda a ${state.session.pin}? Esborra els cartons i sortejos d'aquesta sessió. No es pot desfer.`);
+    const ok = confirm(`Nova tanda a ${state.session.pin}? S’esborren els cartons i les cançons que han sonat. No es pot desfer.`);
     if (!ok) return;
     const updated = await withBusy(els.resetRound, 'Reiniciant…',
       () => api(`/api/sessions/${encodeURIComponent(state.session.pin)}/reset-round`, {
@@ -1797,7 +1772,7 @@ els.resetRound?.addEventListener('click', async () => {
     rebuildHistory([]);
     updateNow(null);
     renderCard(null);
-    showToast('Nova tanda creada (sense cartons ni sortejos previs)', 'success');
+    showToast('Nova tanda a punt. Ara, genera els cartons.', 'success');
   } catch (error) {
     showToast(error.message, 'error');
   }
@@ -1836,7 +1811,7 @@ els.drawNext.addEventListener('click', async () => {
     if (data.done) {
       applyDrawSong(null, data.drawn);
       els.drawNext.disabled = true;
-      els.drawNext.innerHTML = svgIcon('check') + ' Playlist finalitzada';
+      els.drawNext.innerHTML = svgIcon('check') + ' Han sonat totes';
       return;
     }
     applyDrawSong(data.song, data.drawn);
@@ -1856,11 +1831,11 @@ els.undoDraw?.addEventListener('click', async () => {
       body: adminPin ? { adminPin } : {},
     });
     if (!data.undone) {
-      showToast('No hi ha sortejos per desfer', 'info');
+      showToast('No hi ha cap cançó per desfer', 'info');
       return;
     }
     await hydrateSession(state.session.pin);
-    showToast('Ultim sorteig desfet', 'success');
+    showToast('Última cançó desfeta', 'success');
   } catch (error) {
     showToast(error.message, 'error');
   }
@@ -1904,9 +1879,9 @@ function logClaim(message, valid) {
 }
 
 function claimMessage(type, valid, cardNumber) {
-  const label = CLAIM_LABELS[type] || 'Reclamació';
-  const card = cardNumber ? ` · Cartó #${cardNumber}` : '';
-  return valid ? `${label} vàlida!${card}` : `${label} no vàlida${card}`;
+  const label = CLAIM_LABELS[type] || 'Cartó';
+  const card = cardNumber ? ` · Cartó ${cardNumber}` : '';
+  return valid ? `${label} bona!${card}` : `${label}: encara no${card}`;
 }
 
 async function submitClaim(type) {
@@ -1952,9 +1927,9 @@ els.showCardQr?.addEventListener('click', async () => {
   try {
     const qr = await serverQr(cardPath);
     if (!qr.qrDataUrl) throw new Error('no qr');
-    showQrModal(`QR Cartó #${card.number}`, qr.qrDataUrl, qr.url || `${location.origin}${cardPath}`);
+    showQrModal(`QR del cartó ${card.number}`, qr.qrDataUrl, qr.url || `${location.origin}${cardPath}`);
   } catch (err) {
-    showToast('Error generant el QR', 'error');
+    showToast('No s’ha pogut fer el QR. Torna-ho a provar.', 'error');
   }
 });
 
@@ -2219,7 +2194,7 @@ document.addEventListener('keydown', (event) => {
   function setMode(advanced) {
     document.body.classList.toggle('advanced', advanced);
     lsSet(MODE_KEY, advanced ? 'advanced' : 'wizard');
-    if (W.modeToggle) W.modeToggle.textContent = advanced ? 'Tornar a l’assistent' : 'Mode avançat';
+    if (W.modeToggle) W.modeToggle.textContent = advanced ? 'Assistent' : 'Mode avançat';
     // The skip link must target the visible view (#main is hidden in wizard mode).
     document.querySelector('.skip-link')?.setAttribute('href', advanced ? '#main' : '#wizard');
   }
@@ -2256,7 +2231,7 @@ document.addEventListener('keydown', (event) => {
       const me = await spotifyApi('/me');
       W.spotPlan.textContent = me?.product === 'premium'
         ? 'Compte Premium: les cançons sonaran soles durant la partida.'
-        : 'Compte gratuït: pots importar llistes, però QUINAPP no pot fer sonar la música. Posa-la tu des de l’app de Spotify.';
+        : 'Compte gratuït: pots importar llistes, però QuinApp no pot fer sonar la música. Posa-la tu des de l’app de Spotify.';
       W.spotPlan.hidden = false;
     } catch {
       spotifyPlanChecked = false;
@@ -2279,7 +2254,7 @@ document.addEventListener('keydown', (event) => {
         // Cap Client ID configurat: revela el camp un sol cop en lloc de fallar.
         if (W.clientIdWrap) { W.clientIdWrap.hidden = false; W.clientIdWrap.open = true; }
         W.clientId?.focus();
-        showToast('Spotify no està configurat en aquest equip. Omple el Client ID o continua manualment.', 'info');
+        showToast('Spotify no està configurat en aquest equip. Omple el Client ID o escriu les cançons a mà.', 'info');
         return;
       }
       if ((W.clientId?.value || '').trim()) lsSet(SPOT_KEYS.clientId, cid);
@@ -2514,19 +2489,10 @@ document.addEventListener('keydown', (event) => {
     if (!W.history) return;
     const songs = state.drawnSongs || [];
     if (!songs.length) {
-      W.history.innerHTML = '<li class="drawn-empty">Encara cap cançó.</li>';
+      W.history.innerHTML = '<li class="drawn-empty">Encara no ha sonat cap cançó.</li>';
       return;
     }
-    W.history.innerHTML = '';
-    songs.slice().reverse().forEach((s, idx) => {
-      const li = document.createElement('li');
-      const n = document.createElement('span'); n.className = 'd-num'; n.textContent = String(songs.length - idx);
-      const a = document.createElement('span'); a.className = 'd-artist'; a.textContent = s.artist;
-      const sep = document.createElement('span'); sep.className = 'd-sep'; sep.textContent = ' — ';
-      const t = document.createElement('span'); t.className = 'd-title'; t.textContent = s.title;
-      li.append(n, a, sep, t);
-      W.history.appendChild(li);
-    });
+    W.history.replaceChildren(...songs.map((s, i) => songLine(s, i + 1)).reverse());
   }
 
   // Mirall del sorteig al pas 5 (cridat des d'applyDrawSong)
@@ -2534,8 +2500,8 @@ document.addEventListener('keydown', (event) => {
     if (!W.nowArtist) return;
     const total = els.totalSongs?.textContent || '—';
     if (!song) {
-      W.nowArtist.textContent = '—';
-      W.nowTitle.textContent = state.playlistDone ? 'Fi de la partida' : 'Prem «Següent cançó»';
+      W.nowArtist.textContent = state.playlistDone ? 'Han sonat totes les cançons' : 'Prem «Següent cançó»';
+      W.nowTitle.textContent = state.playlistDone ? 'Fi de la partida' : 'Encara res';
     } else {
       W.nowArtist.textContent = song.artist;
       W.nowTitle.textContent = song.title;
@@ -2554,7 +2520,7 @@ document.addEventListener('keydown', (event) => {
 
   // Mirall de la cua (cridat des d'updateQueueUi)
   window.updateWizQueue = function (next) {
-    if (W.nextSong) W.nextSong.textContent = next ? `${next.artist} — ${next.title}` : '—';
+    if (W.nextSong) W.nextSong.textContent = next ? `${next.title} · ${next.artist}` : '—';
   };
 
   // Estat del reproductor Spotify al pas 5 (cridat des de setSpotifySdkStatus)

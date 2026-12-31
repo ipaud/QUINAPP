@@ -3,6 +3,15 @@
 const pin = new URLSearchParams(location.search).get('pin') || '';
 const $ = (id) => document.getElementById(id);
 
+const HISTORY_MAX = 12;
+const LONG_TITLE = 22;
+
+function show(title, artist) {
+  $('projTitle').textContent = title;
+  $('projTitle').classList.toggle('long', title.length > LONG_TITLE);
+  $('projArtist').textContent = artist;
+}
+
 async function refresh() {
   try {
     const [drawnRes, sessionRes] = await Promise.all([
@@ -13,12 +22,20 @@ async function refresh() {
     const { drawn = [] } = await drawnRes.json();
     const session = await sessionRes.json();
     const last = drawn[drawn.length - 1];
-    $('projArtist').textContent = last ? last.artist : 'Esperant la primera cançó';
-    $('projTitle').textContent = last ? last.title : '';
+    show(last ? last.title : 'Encara res', last ? last.artist : 'Orelles a punt!');
+    $('projList').replaceChildren(...drawn.slice(0, -1).reverse().slice(0, HISTORY_MAX).map(({ title, artist }) => {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      li.append(strong, ` · ${artist}`);
+      return li;
+    }));
+    $('projHistory').hidden = drawn.length < 2;
+    $('projLabel').hidden = !last;
     $('projCounter').textContent = `${drawn.length} / ${session.songs ?? '—'}`;
   } catch {
-    $('projArtist').textContent = 'Partida no trobada';
-    $('projTitle').textContent = 'Obre aquesta pantalla des del botó «Projectar» de l’assistent.';
+    $('projLabel').hidden = true;
+    show('No trobem la partida', 'Obre aquesta pantalla des del botó «Projectar» de l’assistent.');
   }
 }
 
